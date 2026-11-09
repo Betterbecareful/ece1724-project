@@ -1,77 +1,95 @@
-# UGC Collaboration Platform
+# LaunchBridge
 
-**ECE1724 Project Proposal**
+**A collaboration platform for indie app builders, UGC creators, and beta testers**
+
+**Course:** ECE1724 — Advanced Web Development, Fall 2026
 
 **Team:** Chengqi Li, Siddharth Joshi, Hassan Sohail
 
 ## 1. Motivation
 
-We want to build a platform that connects independent developers and product founders with UGC creators who make promotional content. Founders can post what they need, and creators can apply for work that suits their interests and experience.
+Many app builders struggle to find testers, engaged early users, and effective promotion channels. Builders need feedback to improve their apps and content that helps people understand what their products do. UGC creators and beta testers can help, but finding suitable opportunities and arranging the work often involves separate community posts, messages, and file links.
 
-Many apps struggle to find testers, engaged early users, and effective promotion channels. This makes it harder for founders to get useful feedback, improve their products, and reach people who might use them.
+LaunchBridge will connect independent developers and small product teams with these contributors. Builders will post campaigns for promotional content or beta testing. Contributors will apply, submit their work, and receive feedback through the same platform.
 
-Our platform will keep the campaign brief, applications, files, and feedback in one place. It is intended for small product teams and individual creators who want a straightforward way to arrange a collaboration.
+LaunchBridge will keep campaign requirements, applications, submissions, and feedback together so both sides can track the work.
 
 ## 2. Objectives, Architecture, and Key Features
 
-### Main features
+### Main features and scope
 
-Founders will create campaigns with a product description, website link, content requirements, budget, and deadline. Creators will have profiles and portfolios, browse campaigns, and apply with a short proposal and price.
+Builders will add a product and create either a UGC campaign or a beta-testing campaign. Each campaign will specify the app platform, requirements, deadline, available slots, and any compensation terms. The initial version will support one creator per UGC campaign and several testers per beta-testing campaign.
 
-The founder will choose one creator for each campaign. A collaboration page will show the agreed requirements and let the creator upload deliverables. The founder can leave feedback, request a revision, or accept the work. Previous submissions will remain available so both people can see what changed.
+Contributors will create profiles showing their interests, supported platforms, and portfolio samples. They will browse campaigns by type, platform, and category, then apply with a short pitch and a quotation where relevant.
 
-The first version will cover this process from posting a campaign to accepting the content. Payments and real-time chat will be left for later.
+Accepting an application will open a private collaboration. For UGC work, the contributor can submit a content link and preview images. For beta testing, the submission can contain a written report and screenshots. The builder can request changes or approve the work. Both participants will see earlier submissions and feedback.
 
-### Architecture
+The two campaign types will share the same application and review process, with different brief and submission fields. Payments will be handled outside the platform. The first version will not include a social feed, real-time chat, automated matching, video hosting, or growth analytics.
 
-We plan to use Next.js App Router with TypeScript for the frontend and server code, Tailwind CSS for styling, and shadcn/ui for components. Keeping the frontend and backend in one application will make it easier for the three of us to share types and integrate our work.
+### Architecture and data flow
 
-Server Components will load page data. Client Components will handle forms and uploads. Server Actions will handle operations such as publishing a campaign, applying, and reviewing a submission. Route Handlers will handle authentication and file requests.
+We will use Next.js App Router with TypeScript for the frontend and server code, Tailwind CSS for styling, and shadcn/ui for components. A single TypeScript codebase will let us share types and integrate our features more easily.
 
-PostgreSQL and Prisma will store users, profiles, campaigns, applications, collaborations, submissions, and file metadata. A campaign belongs to a founder and has multiple applications. A selected application creates one collaboration, which can have several submission versions. Database constraints will prevent duplicate applications and more than one selected creator per campaign. Creator selection and collaboration creation will happen in the same transaction.
+Server Components will load campaign listings and authorized dashboard data. Client Components will handle forms, filters, and upload progress. Server Actions will validate inputs and perform operations such as applying, accepting an applicant, and reviewing work. Route Handlers will handle authentication and file requests. Better Auth will manage sessions, and Zod will validate submitted data.
 
-Files will be stored in DigitalOcean Spaces. The database will hold each file's storage key, owner, and related campaign or submission. For example, submitting work will upload the file to Spaces, save its metadata, and show the new submission on the collaboration page. Private files will only be accessible to the participants.
+PostgreSQL will store the following records:
+
+| Record | Main relationships and purpose |
+| --- | --- |
+| User and Profile | Account, builder or contributor role, specialties, and portfolio |
+| Product | App details and its builder |
+| Campaign | Product, campaign type, requirements, deadline, capacity, and status |
+| Application | Campaign, contributor, pitch, quotation, and decision |
+| Collaboration | Accepted application, participants, and agreed requirements |
+| Submission and Review | Collaboration, submission version, feedback, and review decision |
+| Asset | File owner, storage key, file metadata, and related profile or submission |
+
+A unique campaign–contributor pair will prevent duplicate applications, and each application can create only one collaboration. Accepting an applicant will use a database transaction that locks the campaign row, checks the available slots, and records the collaboration together with the application decision. All acceptance requests will use this process to prevent overbooking. The collaboration will retain the agreed requirements if the campaign is edited later.
+
+Files will be stored in DigitalOcean Spaces, with their metadata and record associations in PostgreSQL. An upload request will check the user's permission, validate the file, store it in Spaces, and save its metadata. The collaboration page will then display the new submission. Download requests will check access before issuing a temporary link to a private file. Failed uploads will show an error rather than a completed submission.
 
 ### Advanced features
 
-1. **Authentication and authorization:** Better Auth will provide registration, login, and sessions. Founders can edit their own campaigns and review applicants. Creators can manage their own profiles and submissions. These permissions will be checked on the server.
-2. **Image processing:** We will use sharp to resize portfolio images and campaign covers into thumbnails and larger previews. This will make image sizes consistent across listings and reduce the amount of image data loaded by the browser.
+1. **Authentication and authorization.** Better Auth will provide registration, sign-in, and sessions. Server-side checks will restrict campaign management to its builder and private submissions to the collaboration participants. Only an accepted contributor can submit work, and only the builder can approve it.
+2. **Image processing.** Portfolio images and submission screenshots will have a 5 MB upload limit. We will use sharp to decode the image, correct its orientation, and generate a WebP thumbnail. The original image and thumbnail will be stored in Spaces and linked to the same profile or submission. The thumbnail will appear in profiles and submission reviews. Generating these previews provides file processing beyond basic upload and download.
 
-The main pages will be campaign listings, campaign details, creator profiles, and a collaboration dashboard. They will work on phones and desktop screens. Forms will show validation errors, upload progress, and clear submission status.
+The main screens will be campaign listings, campaign details, contributor profiles, and builder/contributor dashboards. They will support mobile and desktop layouts, labeled forms, validation errors, loading and empty states, upload progress, and clear application and submission status.
 
-To keep the project manageable, we will first make one founder and one creator complete the whole process. We will check file access, duplicate applications, revision requests, and image processing using separate accounts. Cloud storage and image processing will be tried early because other features depend on them.
+We will test both campaign types with separate accounts. Checks will cover duplicate applications, concurrent acceptance of the last available slot, private-file access, revision requests, invalid status changes, and generated thumbnails. We will first connect one complete campaign-to-approval flow before adding extra filters or dashboard details.
 
 ## 3. Project Plan and Team Responsibilities
 
-Our proposed division of work is:
+The proposed split follows the three main areas of the application:
 
 | Member | Responsibilities |
 | --- | --- |
-| Chengqi Li | Founder profiles, campaign publishing, applicant review, creator selection, and acceptance |
-| Siddharth Joshi | Creator profiles, portfolios, campaign browsing, applications, and submission history |
-| Hassan Sohail | Authentication, cloud storage, shared upload components, and image processing |
+| Chengqi Li | Products, campaigns, builder dashboard, application decisions, campaign capacity, and builder-facing submission-review controls |
+| Siddharth Joshi | Contributor profiles, portfolios, campaign discovery, applications, shared uploads, and image processing |
+| Hassan Sohail | Authentication, shared authorization helpers, collaboration pages and state, submission history, server-side review operations, and protected file access |
 
-We will agree on the database schema and shared interfaces before building the separate pages. Each member will connect their pages to the server and database. We will use short branches and review each other's changes before merging.
+Each member will implement the UI, server logic, data rules, and checks for their area. Siddharth will provide the shared upload and image-processing functions, and Hassan will connect them to private submissions and access checks. Chengqi's review controls will call Hassan's shared review operations. We will agree on the schema, state names, and shared interfaces before working separately, then merge small changes through reviewed pull requests.
 
 | Dates | Planned work |
 | --- | --- |
-| November 9–15 | Set up accounts, database, and storage; connect campaign publishing, applications, and creator selection |
-| November 16–22 | Add submissions, feedback, revisions, image processing, and access checks |
-| November 23–26 | Test the complete process, fix issues, and prepare the introduction, slides, and live demo |
-| November 27–December 6 | Finish remaining work and prepare the final report, AI record, and demo video |
+| November 9–15 | Agree on schema and interfaces; set up accounts, database, and storage; connect campaign creation, applications, and acceptance |
+| November 16–22 | Add submissions, review history, revisions, image processing, and access checks; test both campaign types |
+| November 23–26 | Fix integration issues, check responsive layouts, and prepare the introduction, slides, and live demo |
+| November 27–December 6 | Complete remaining work and prepare the final report, AI interaction record, and demo video |
 
-The main risk is spending too much time on separate features before connecting them. We will integrate the campaign-to-collaboration process first. If time becomes tight, we will reduce extra filters and dashboard details while keeping the main process working.
+Authentication and the database schema are needed before private workflows can be integrated. We will test cloud storage and image processing early so they do not hold up submissions. If time becomes tight, we will reduce optional filters and visual refinements while keeping both campaign types and the required technologies working. A reproducible local demo will be available even if deployment takes longer than expected.
 
 ## 4. Initial Team Reasoning and AI-Assisted Exploration
 
 ### 4.1 Initial team reasoning
 
-The starting idea was to connect product founders with UGC creators for paid collaborations.
+The initial project idea was to connect indie builders with UGC creators. The proposed platform now also supports beta-testing campaigns.
 
-[To add: the team's initial technical ideas and questions from its discussion before substantial AI assistance.]
+[Team input: add the initial technical ideas and open questions discussed before substantial AI assistance.]
 
 ### 4.2 Exploration and evaluation
 
-AI was used to explore the technology stack, organize the proposed features and responsibilities, and help write this draft.
+AI was used to compare the proposal drafts, check the course requirements, and edit the wording.
 
-[To add: one specific AI suggestion the team checked, changed, or rejected, and the reason for that decision.]
+The review identified that basic cloud uploads do not count as advanced file processing, so the proposed design includes generated thumbnails. It also identified a risk of overbooking when accepting several testers at once. The draft addresses this with a database transaction and a campaign-row lock. These choices still need to be implemented and tested.
+
+[Team input: explain one suggestion the team actually evaluated, what it accepted or changed, and why.]
