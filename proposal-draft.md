@@ -1,7 +1,7 @@
 # [TODO: Project Title]
 
-**Course:** ECE1724 — Advanced Web Development, Fall 2026  
-**Team:** Chengqi Li, [TODO: Second member's name], [TODO: Third member's name]  
+**Course:** ECE1724 — Advanced Web Development, Fall 2026
+**Team:** Chengqi Li, [TODO: Second member's name], [TODO: Third member's name]
 **Status:** Working draft for team discussion
 
 > Drafting note: This is an incomplete proposal framework. Bracketed items require team decisions. The development schedule below is tentative. Replace all TODOs and remove this note before submitting. Maximum length: 2,000 words.
@@ -97,4 +97,3 @@ If AI meaningfully influenced the proposal, document one concrete example:
 - **Decision and reasoning:** [TODO: What the team accepted, adapted, questioned, or rejected, and why.]
 
 If AI did not meaningfully influence the design, state that truthfully and describe the team's investigation and judgment instead. Do not invent prior discussions, experiments, or AI interactions.
-

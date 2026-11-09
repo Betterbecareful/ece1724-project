@@ -19,4 +19,3 @@ Start with [proposal-draft.md](proposal-draft.md). It follows the four required 
 ## Working together
 
 Edit the proposal together and agree on the project scope before implementation. Use meaningful commits so that the development history records each member's contributions.
-
