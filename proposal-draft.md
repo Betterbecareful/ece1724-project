@@ -88,8 +88,6 @@ The initial project idea was to connect indie builders with UGC creators. The pr
 
 ### 4.2 Exploration and evaluation
 
-AI was used to compare the proposal drafts, check the course requirements, and edit the wording.
-
 The review identified that basic cloud uploads do not count as advanced file processing, so the proposed design includes generated thumbnails. It also identified a risk of overbooking when accepting several testers at once. The draft addresses this with a database transaction and a campaign-row lock. These choices still need to be implemented and tested.
 
 [Team input: explain one suggestion the team actually evaluated, what it accepted or changed, and why.]
