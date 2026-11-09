@@ -88,7 +88,7 @@ Authentication and the database schema are needed before private workflows can b
 
 ### 4.1 Initial team reasoning
 
-The initial project idea was to connect indie builders with UGC creators. The proposed platform now also supports beta-testing campaigns.
+The initial project idea was to connect indie builders with UGC creators. The proposed platform now also supports beta-testing campaigns. To aid the developers in building efficient features based on the feedback of verified testers and users. Moreover, to create a developer friendly environment where various startups and users can test and fund interested projects.
 
 [Team input: add the initial technical ideas and open questions discussed before substantial AI assistance.]
 
