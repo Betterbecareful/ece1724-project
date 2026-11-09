@@ -96,4 +96,4 @@ The initial project idea was to connect indie builders with UGC creators. The pr
 
 The review identified that basic cloud uploads do not count as advanced file processing, so the proposed design includes generated thumbnails. It also identified a risk of overbooking when accepting several testers at once. The draft addresses this with a database transaction and a campaign-row lock. These choices still need to be implemented and tested.
 
-[Team input: explain one suggestion the team actually evaluated, what it accepted or changed, and why.]
+Our discussion expanded creator profiles to include product specialties, content styles, languages, regions, portfolios, pricing, availability, and usage rights. We considered using these details to recommend creators for each campaign. However, audience demographics, verified reach, and past collaboration results would require additional data and verification. We therefore decided to start with profile browsing and filters, allowing builders to compare contributors themselves, and leave automatic recommendations for later.
