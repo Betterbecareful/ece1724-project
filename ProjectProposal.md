@@ -2,7 +2,7 @@
 
 **A collaboration platform for indie app builders, UGC creators, and beta testers**
 
-**Course:** ECE1724 — Advanced Web Development, Fall 2026
+**Course:** ECE1724 Advanced Web Development, Fall 2026
 
 **Team:** 
 
