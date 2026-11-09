@@ -1,117 +1,77 @@
-# Indie Founder–UGC Creator Marketplace
+# UGC Collaboration Platform
 
-**ECE1724 — Project Proposal | November 8, 2026**
+**ECE1724 Project Proposal**
 
 **Team:** Chengqi Li, Siddharth Joshi, Hassan Sohail
 
-> Draft for team review. Responsibilities below are proposed; factual team history in Section 4 still requires team input. Replace bracketed prompts and confirm the proposed scope and ownership before submission.
-
 ## 1. Motivation
 
-Independent developers and product founders need people to discover and understand their products. User-generated content (UGC) creators can demonstrate a product through practical use cases, but arranging a collaboration involves more than finding a creator: both sides must agree on the brief, budget, deadline, files, and revisions.
+We want to build a platform that connects independent developers and product founders with UGC creators who make promotional content. Founders can post what they need, and creators can apply for work that suits their interests and experience.
 
-This project is motivated by Chengqi (William) Li's experience developing an iOS app and looking for ways to acquire users. Our target users are independent developers and small product founders commissioning promotional content, and UGC creators seeking suitable collaborations. In this proposal, "developer" refers to the commissioning founder role, including founders who do not write code. When a workflow spans social messages, spreadsheets, and file links, participants can lose track of the agreed requirements and current submission. A shared record would make responsibilities and review status easier to understand.
+The idea comes from Chengqi's experience building an iOS app and looking for ways to promote it. Finding a creator is only part of the task. The founder also needs to explain the product, agree on the content and price, receive the files, and request changes. Handling these steps through separate messages and file links makes it easy to lose track of the work.
 
-We propose a focused marketplace that connects discovery with delivery. Its value is a traceable workflow from campaign brief to accepted content. Whether developers will pay for such a service remains a business hypothesis; the course project will evaluate workflow correctness and usability rather than claim increased installs or revenue.
+Our platform will keep the campaign brief, applications, files, and feedback in one place. It is intended for small product teams and individual creators who want a straightforward way to arrange a collaboration.
 
 ## 2. Objectives, Architecture, and Key Features
 
-### Objectives and scope
+### Main features
 
-The MVP will support one complete journey:
+Founders will create campaigns with a product description, website link, content requirements, budget, and deadline. Creators will have profiles and portfolios, browse campaigns, and apply with a short proposal and price.
 
-**Publish campaign → apply → select creator → submit content → request revision or accept.**
+The founder will choose one creator for each campaign. A collaboration page will show the agreed requirements and let the creator upload deliverables. The founder can leave feedback, request a revision, or accept the work. Previous submissions will remain available so both people can see what changed.
 
-Developers will create campaign briefs containing a product description and link, content requirements, budget, currency, and deadline. Creators will maintain profiles and image portfolios, browse published campaigns with search, filters, and pagination, and apply with a proposal and quotation. Developers will compare applications and select one creator per campaign. Both participants will then use a collaboration page to view agreed terms, submit files, and track feedback and delivery versions.
+The first version will cover this process from posting a campaign to accepting the content. Payments and real-time chat will be left for later.
 
-Success means that two separate accounts can complete this journey, records persist across sessions, unauthorized access is rejected, and image previews are generated from uploaded files. Payments, escrow, automated matching, live chat, video transcoding, AI content generation, and advertising attribution are outside the MVP. These exclusions keep the workflow achievable before the November 26 demonstration preparation deadline.
+### Architecture
 
-### Architecture and technology choices
+We plan to use Next.js App Router with TypeScript for the frontend and server code, Tailwind CSS for styling, and shadcn/ui for components. Keeping the frontend and backend in one application will make it easier for the three of us to share types and integrate our work.
 
-We select a **Next.js full-stack architecture**, using TypeScript throughout, the App Router, React Server and Client Components, Server Actions, and Route Handlers. Tailwind CSS and shadcn/ui will provide responsive layouts and reusable accessible controls. PostgreSQL will store relational data, accessed through Prisma and versioned migrations. Zod will validate external inputs at server entry points.
+Server Components will load page data. Client Components will handle forms and uploads. Server Actions will handle operations such as publishing a campaign, applying, and reviewing a submission. Route Handlers will handle authentication and file requests.
 
-```text
-Browser: pages, forms, dashboards
-    ↕
-Next.js: Server Components / Server Actions / Route Handlers
-    ↕
-Shared validation, authorization, and workflow services
-    ├── Better Auth: identity and sessions
-    ├── Prisma → PostgreSQL: application records
-    └── DigitalOcean Spaces: originals and derived files
-                         ↑
-                  sharp: image processing
-```
+PostgreSQL and Prisma will store users, profiles, campaigns, applications, collaborations, submissions, and file metadata. A campaign belongs to a founder and has multiple applications. A selected application creates one collaboration, which can have several submission versions. Database constraints will prevent duplicate applications and more than one selected creator per campaign. Creator selection and collaboration creation will happen in the same transaction.
 
-A single application reduces deployment and interface coordination for a small team. A separate Express backend would offer independent deployment, but adds an API boundary without a current product need. Shared business services will keep rules consistent across actions and handlers. PostgreSQL fits the relationships and transactional selection process; file bytes belong in object storage rather than database rows.
+Files will be stored in DigitalOcean Spaces. The database will hold each file's storage key, owner, and related campaign or submission. For example, submitting work will upload the file to Spaces, save its metadata, and show the new submission on the collaboration page. Private files will only be accessible to the participants.
 
-Server Components will load authorized page data. Client Components will handle interactive forms, filters, and upload progress. Server Actions will validate and perform mutations, then refresh affected views. Route Handlers will serve authentication and upload/download endpoints. Every protected server entry point will check the session and resource permissions; hiding interface controls is insufficient, consistent with the [Next.js authentication guidance](https://nextjs.org/docs/app/guides/authentication).
+### Advanced features
 
-### Data model and consistency
+1. **Authentication and authorization:** Better Auth will provide registration, login, and sessions. Founders can edit their own campaigns and review applicants. Creators can manage their own profiles and submissions. These permissions will be checked on the server.
+2. **Image processing:** We will use sharp to resize portfolio images and campaign covers into thumbnails and larger previews. This will make image sizes consistent across listings and reduce the amount of image data loaded by the browser.
 
-| Entity | Relationships and important data |
-| --- | --- |
-| User and profiles | Better Auth identity; developer or creator profile; creator portfolio assets |
-| Campaign | Owned by one developer; brief, budget in integer minor units, currency, deadline, publication status |
-| Application | Links one creator to one campaign; proposal, quotation, application status |
-| Collaboration | Links the campaign and selected application; participants, agreed-terms snapshot, workflow status |
-| Deliverable | Belongs to a collaboration; submission version, feedback, review status |
-| Asset | Uploader, object key, media type, size, processing state; linked to a portfolio, campaign, or deliverable |
+The main pages will be campaign listings, campaign details, creator profiles, and a collaboration dashboard. They will work on phones and desktop screens. Forms will show validation errors, upload progress, and clear submission status.
 
-Foreign keys will preserve relationships. A unique campaign–creator pair prevents duplicate applications, and a unique campaign reference on Collaboration enforces the one-creator scope. Selecting an applicant will update the application, close the campaign, and create the collaboration in one transaction. A concurrent second selection must fail without partially changing records.
-
-The agreed brief, quotation, deadline, and deliverable requirements will be copied into the collaboration so later campaign edits cannot change an existing agreement. Creators submit new delivery versions; only the developer can request revisions or accept a version. Server-side transition rules will reject invalid or repeated operations.
-
-### File handling and advanced features
-
-**Advanced feature 1 — authentication and authorization.** Better Auth will support registration, login, and sessions through its [Next.js integration](https://better-auth.com/docs/integrations/next). Application services will enforce ownership and participant permissions. Campaign editing and applicant selection belong to the owner; private deliverables and feedback belong to the collaboration participants. A creator cannot accept their own submission. Tests will exercise direct unauthorized requests as well as normal interface flows.
-
-**Advanced feature 2 — image processing.** For portfolio images and campaign covers, sharp will decode and validate an upload and generate a thumbnail and larger preview, following its [resizing API](https://sharp.pixelplumbing.com/api-resize/). We will limit input size and decoded dimensions, reject unsupported or malformed images, and record generated variants as related assets. The interface will use these previews for consistent listings. This processing is separate from ordinary upload/download, which is a core requirement.
-
-Files will reside in private DigitalOcean Spaces storage. After checking permissions, a handler will issue a short-lived upload URL for a server-generated object key. A finalize step will verify the uploaded object before linking it to an application record; failed or abandoned uploads will be cleaned up. Private downloads will require a fresh permission check before receiving a temporary link, using Spaces' documented [presigned URL support](https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/). Only explicitly published portfolio previews will be publicly readable. Processing failures will remain visible and retryable rather than appearing as successful uploads.
-
-### User experience and verification
-
-Role-specific dashboards will emphasize the next action and current status. Campaign and collaboration pages will show requirements, deadlines, and the latest delivery version together. Layouts will work on mobile and desktop, with keyboard-accessible controls, labeled fields, validation messages, and loading, empty, and failure states. Expired sessions and failed uploads will preserve useful form input where possible.
-
-Verification will cover the complete journey, duplicate applications, simultaneous selections, forbidden reads and mutations, invalid transitions, unchanged agreed terms after campaign edits, and image outputs. Integration tests will exercise database constraints and transactions; browser checks will cover the two-account journey and responsive layouts. We will use seeded demo accounts and sample campaigns for repeatable demonstrations.
+To keep the project manageable, we will first make one founder and one creator complete the whole process. We will check file access, duplicate applications, revision requests, and image processing using separate accounts. Cloud storage and image processing will be tried early because other features depend on them.
 
 ## 3. Project Plan and Team Responsibilities
 
-All dates are in Toronto time. The following are planned targets, not claims of completed implementation.
+Our proposed division of work is:
 
-| Period | Deliverable and dependency |
+| Member | Responsibilities |
 | --- | --- |
-| November 9–11 | Agree schema and service contracts; establish authentication, migrations, profiles, and a working storage/image-processing spike |
-| November 12–15 | Integrate campaign publishing/discovery, applications, and transactional creator selection into a collaboration |
-| November 16–19 | Complete private delivery, version history, review/revision transitions, image previews, and permissions |
-| November 20–22 | Verify concurrency, authorization, responsive layouts, deployment, and the complete journey with repeatable demo data |
-| November 23–26 | Verify the integrated journey, repair defects, prepare the November 25 introduction and November 26 slides |
-| November 27–December 6 | Present, address remaining defects, and finalize the repository report, AI interaction record, and demo video |
+| Chengqi Li | Founder profiles, campaign publishing, applicant review, creator selection, and acceptance |
+| Siddharth Joshi | Creator profiles, portfolios, campaign browsing, applications, and submission history |
+| Hassan Sohail | Authentication, cloud storage, shared upload components, and image processing |
 
-The following initial responsibilities are proposed for our three-person team:
+We will agree on the database schema and shared interfaces before building the separate pages. Each member will connect their pages to the server and database. We will use short branches and review each other's changes before merging.
 
-| Workstream | Initial owner | Integration responsibility |
-| --- | --- | --- |
-| Developer workflow | Chengqi Li | Campaign publishing, application review, transactional creator selection, agreement snapshots, feedback and acceptance |
-| Creator workflow | Siddharth Joshi | Profiles and portfolios, campaign discovery, applications, delivery submissions and version history |
-| Identity and files | Hassan Sohail | Authentication, shared session helpers, upload components, private cloud storage, image processing, runtime configuration and deployment |
-| Integration and deliverables | All three, with explicit coordination | Chengqi coordinates data contracts and migrations; Siddharth coordinates browser verification and the demo script; Hassan coordinates environment and storage checks; each authors their contribution and AI record |
+| Dates | Planned work |
+| --- | --- |
+| November 9–15 | Set up accounts, database, and storage; connect campaign publishing, applications, and creator selection |
+| November 16–22 | Add submissions, feedback, revisions, image processing, and access checks |
+| November 23–26 | Test the complete process, fix issues, and prepare the introduction, slides, and live demo |
+| November 27–December 6 | Finish remaining work and prepare the final report, AI record, and demo video |
 
-Each owner will implement the pages, services, data rules, and verification for their modules, including resource-level permissions. Shared session and upload helpers will have agreed inputs and outputs. Submission and review operations will use the same transition rules and update delivery and collaboration states transactionally. Short branches and cross-reviewed pull requests will integrate into one repository. We will agree entity fields and service contracts first, target a campaign-to-collaboration vertical slice by November 15, and keep one shared migration history. Owners will provide seed data and communicate contract changes before merging.
-
-The main dependencies are authentication before private operations, the schema before workflow integration, and working storage credentials/CORS before file delivery. We will test these early. A Node-compatible deployment must support sharp; hosting will be attempted after the local workflow works. If hosting delays arise, we will preserve a reproducible local demonstration with real cloud storage. If time is constrained, optional filters and presentation polish will be reduced while preserving required technologies, both advanced features, and the complete collaboration journey.
+The main risk is spending too much time on separate features before connecting them. We will integrate the campaign-to-collaboration process first. If time becomes tight, we will reduce extra filters and dashboard details while keeping the main process working.
 
 ## 4. Initial Team Reasoning and AI-Assisted Exploration
 
 ### 4.1 Initial team reasoning
 
-[TEAM INPUT REQUIRED: Describe what the team actually discussed before substantial AI-assisted design: its original problem framing, one or two initial technical hypotheses, and unresolved questions. William's recorded motivation concerns acquiring users for an iOS app, but this alone does not establish the team's pre-AI discussion or chronology. Replace this prompt with a truthful account in the team's own words.]
+The starting idea was to connect product founders with UGC creators for paid collaborations, based on Chengqi's experience promoting an app.
+
+[To add: the team's initial technical ideas and questions from its discussion before substantial AI assistance.]
 
 ### 4.2 Exploration and evaluation
 
-AI assistance was used to explore the technical stack and MVP scope in the October 25 planning draft and to organize this proposal. That draft proposed Next.js, PostgreSQL, cloud storage, authentication, and image processing. The present design makes permission checks, selection transactions, file finalization, and workflow verification explicit. Linked official documentation supports the proposed integration patterns; implementation and product assumptions still require verification.
+AI was used to explore the technology stack, organize the proposed features and responsibilities, and help write this draft.
 
-[TEAM INPUT REQUIRED: Give one concrete example of how your team evaluated, modified, or rejected an AI suggestion. Explain the alternative considered and the evidence used. Do not claim that planned tests or prototypes have already run. Confirm which recommendations the team has actually adopted.]
-
-The [course project guidelines](https://www.eecg.utoronto.ca/~cying/courses/ece1724-web/project/handout/) inform the proposal structure and technology coverage. The final project will preserve representative AI interactions and the team's evaluation in `ai-session.md`.
+[To add: one specific AI suggestion the team checked, changed, or rejected, and the reason for that decision.]
