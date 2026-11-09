@@ -4,7 +4,13 @@
 
 **Course:** ECE1724 — Advanced Web Development, Fall 2026
 
-**Team:** Chengqi Li, Siddharth Joshi, Hassan Sohail
+**Team:** 
+
+Chengqi Li - 1008633007
+
+Siddharth Joshi - 1012878986
+
+Hassan Sohail - 1008225733
 
 ## 1. Motivation
 
