@@ -90,6 +90,8 @@ Authentication and the database schema are needed before private workflows can b
 
 The initial project idea was to connect indie builders with UGC creators. The proposed platform now also supports beta-testing campaigns. To aid the developers in building efficient features based on the feedback of verified testers and users. Moreover, to create a developer friendly environment where various startups and users can test and fund interested projects. The idea steams from the profile and search queries used similarly in websites like Facebook Market place, Kijiji and Producthunt etc. 
 
+We considered using one application and review process for both campaign types, with different fields for promotional content and testing reports. The main open questions were which profile details builders needed to compare contributors, whether automatic recommendations were feasible for the first version, and how campaigns could accept several testers without exceeding their available slots.
+
 ### 4.2 Exploration and evaluation
 
 The review identified that basic cloud uploads do not count as advanced file processing, so the proposed design includes generated thumbnails. It also identified a risk of overbooking when accepting several testers at once. The draft addresses this with a database transaction and a campaign-row lock. These choices still need to be implemented and tested.
