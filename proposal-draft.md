@@ -8,7 +8,7 @@
 
 We want to build a platform that connects independent developers and product founders with UGC creators who make promotional content. Founders can post what they need, and creators can apply for work that suits their interests and experience.
 
-The idea comes from Chengqi's experience building an iOS app and looking for ways to promote it. Finding a creator is only part of the task. The founder also needs to explain the product, agree on the content and price, receive the files, and request changes. Handling these steps through separate messages and file links makes it easy to lose track of the work.
+Many apps struggle to find testers, engaged early users, and effective promotion channels. This makes it harder for founders to get useful feedback, improve their products, and reach people who might use them.
 
 Our platform will keep the campaign brief, applications, files, and feedback in one place. It is intended for small product teams and individual creators who want a straightforward way to arrange a collaboration.
 
@@ -66,7 +66,7 @@ The main risk is spending too much time on separate features before connecting t
 
 ### 4.1 Initial team reasoning
 
-The starting idea was to connect product founders with UGC creators for paid collaborations, based on Chengqi's experience promoting an app.
+The starting idea was to connect product founders with UGC creators for paid collaborations.
 
 [To add: the team's initial technical ideas and questions from its discussion before substantial AI assistance.]
 
