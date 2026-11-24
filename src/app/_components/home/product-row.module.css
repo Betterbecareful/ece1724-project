@@ -1,0 +1,81 @@
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border-inline-start: 3px solid transparent;
+  background: var(--surface);
+}
+
+.row:focus-within {
+  border-inline-start-color: var(--brand);
+}
+.monogram {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 1.18rem;
+  font-weight: 780;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.summary {
+  min-width: 0;
+}
+.summary h3 {
+  overflow-wrap: anywhere;
+}
+.summary p {
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  margin-top: 0.3rem;
+}
+.summary ul {
+  margin-top: 0.6rem;
+}
+.actions {
+  display: grid;
+  grid-template-columns: auto;
+  gap: 0.4rem;
+}
+.action[data-slot="action"] {
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    border-inline-start-color: var(--brand);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .row:not(:focus-within) {
+    transition: border-color var(--motion-feedback) ease;
+  }
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .monogram {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .summary {
+    align-self: center;
+  }
+  .actions {
+    grid-column: 1 / -1;
+  }
+}

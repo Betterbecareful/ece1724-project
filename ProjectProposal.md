@@ -65,15 +65,15 @@ We will test both campaign types with separate accounts. Checks will cover dupli
 
 ## 3. Project Plan and Team Responsibilities
 
-The proposed split follows the three main areas of the application:
+Each member owns a workflow from its interface through its data rules and tests.
 
 | Member | Responsibilities |
 | --- | --- |
-| Chengqi Li | Products, campaigns, builder dashboard, application decisions, campaign capacity, and builder-facing submission-review controls |
-| Siddharth Joshi | Contributor profiles, portfolios, campaign discovery, applications, shared uploads, and image processing |
-| Hassan Sohail | Authentication, shared authorization helpers, collaboration pages and state, submission history, server-side review operations, and protected file access |
+| Chengqi Li | Campaign recruitment, from publishing and discovery through applications, capacity, and acceptance |
+| Siddharth Joshi | Contributor portfolios and media, including the directory, profile editing, image processing, and protected downloads |
+| Hassan Sohail | Delivery and review, including the participant workspace, submission versions, revision requests, and approval |
 
-Each member will implement the UI, server logic, data rules, and checks for their area. Siddharth will provide the shared upload and image-processing functions, and Hassan will connect them to private submissions and access checks. Chengqi's review controls will call Hassan's shared review operations. We will agree on the schema, state names, and shared interfaces before working separately, then merge small changes through reviewed pull requests.
+Each owner builds the UI, operations, migrations, and tests for one feature. The shared scaffold supplies routing, sessions, database access, and sample accounts. Recruitment and delivery each supply their own dashboard sections. Chengqi can test acceptance using a collaboration-creation stand-in, Siddharth can test media with sample participant contexts, and Hassan can start from a seeded collaboration and ready asset IDs.
 
 | Dates | Planned work |
 | --- | --- |

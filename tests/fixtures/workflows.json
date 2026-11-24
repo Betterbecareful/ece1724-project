@@ -1,0 +1,39 @@
+{
+  "asOf": "2026-11-23T12:00:00Z",
+  "actors": [
+    { "userId": "builder-1", "role": "builder" },
+    { "userId": "builder-2", "role": "builder" },
+    { "userId": "creator-1", "role": "contributor" },
+    { "userId": "tester-2", "role": "contributor" }
+  ],
+  "profiles": [
+    { "id": "profile-1", "contributorId": "creator-1", "displayName": "Alex", "interests": ["Productivity"], "platforms": ["iOS"] },
+    { "id": "profile-2", "contributorId": "tester-2", "displayName": "Sam", "interests": ["Design"], "platforms": ["iOS"] }
+  ],
+  "products": [
+    { "id": "product-1", "builderId": "builder-1", "name": "Notebook", "description": "A note-taking app" },
+    { "id": "product-2", "builderId": "builder-2", "name": "Palette Bench", "description": "Build color palettes from photos and check contrast before exporting." },
+    { "id": "product-3", "builderId": "builder-2", "name": "Trail Cache", "description": "Save hiking routes and trail notes for weekends with no signal." },
+    { "id": "product-4", "builderId": "builder-1", "name": "Receipt Relay", "description": "Turn everyday receipts into organized expense reports." }
+  ],
+  "campaigns": [
+    { "id": "ugc-1", "productId": "product-1", "type": "ugc", "platform": "iOS", "category": "Productivity", "brief": "Make a walkthrough.", "status": "open", "capacity": 1, "applicationDeadline": "2026-11-30T17:00:00Z" },
+    { "id": "beta-1", "productId": "product-1", "type": "beta", "platform": "iOS", "category": "Productivity", "brief": "Test adding a note.", "status": "open", "capacity": 2, "applicationDeadline": "2026-11-30T17:00:00Z" },
+    { "id": "ugc-2", "productId": "product-2", "type": "ugc", "platform": "Web", "category": "Design", "brief": "Film a short walkthrough from photo import to palette export.", "status": "open", "capacity": 1, "applicationDeadline": "2026-11-30T17:00:00Z" },
+    { "id": "beta-2", "productId": "product-3", "type": "beta", "platform": "Android", "category": "Outdoors", "brief": "Save a route and check that it opens in airplane mode.", "status": "open", "capacity": 4, "applicationDeadline": "2026-11-30T17:00:00Z" },
+    { "id": "beta-3", "productId": "product-4", "type": "beta", "platform": "iOS", "category": "Finance", "brief": "Scan two sample receipts and export an expense report.", "status": "open", "capacity": 3, "applicationDeadline": "2026-11-30T17:00:00Z" }
+  ],
+  "applications": [
+    { "id": "app-1", "campaignId": "ugc-1", "contributorId": "creator-1", "pitch": "I can film the walkthrough.", "status": "pending" },
+    { "id": "app-2", "campaignId": "ugc-1", "contributorId": "tester-2", "pitch": "I can demo the editor.", "status": "pending" },
+    { "id": "app-3", "campaignId": "beta-1", "contributorId": "creator-1", "pitch": "I can test the editor.", "status": "accepted" }
+  ],
+  "collaborations": [
+    { "id": "work-1", "applicationId": "app-3", "builderId": "builder-1", "contributorId": "creator-1", "status": "awaiting_submission", "agreedTerms": { "type": "beta", "brief": "Test adding a note.", "compensationTerms": null, "acceptedQuote": null } }
+  ],
+  "assets": [
+    { "assetId": "image-1", "ownerId": "creator-1", "context": "collaboration", "collaborationId": "work-1", "state": "ready", "mediaType": "image/png", "width": 320, "height": 240, "submissionId": null }
+  ],
+  "submissions": [],
+  "reviews": []
+}
