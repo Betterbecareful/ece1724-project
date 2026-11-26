@@ -34,7 +34,7 @@ Open [LaunchBridge locally](http://localhost:3000). Sign in as `creator-1@exampl
 | --- | --- | --- | --- |
 | [Campaign recruitment](src/features/recruitment/README.md) | Chengqi Li | Product discovery and filterable campaign lists with remaining capacity | Publish → apply → accept, including the final-slot transaction |
 | [Contributor portfolios and media](src/features/portfolios/README.md) | Siddharth Joshi | Filterable public contributor directory | Edit a portfolio, upload an image, and serve authorized previews |
-| [Delivery and review](src/features/delivery/README.md) | Hassan Sohail | Participant-only workspace list and agreed brief | Submit → request changes → approve, with version history |
+| [Delivery and review](src/features/delivery/README.md) | Hassan Sohail | Submit → request changes → approve with version history, live updates over Server-Sent Events, delivery queues, and PostgreSQL workflow tests | Connect `attachAssets` and attachment previews once the asset store lands |
 
 The scaffold supplies the shared [route layout](src/app/README.md), [Better Auth session helper](src/platform/auth/server.ts), and [PostgreSQL connection and migration runner](src/db/README.md). Each owner extends their feature’s screens, server operations, tables, and tests. Dashboard routes compose feature-owned sections. The storage adapter, remaining workflow actions, and full role dashboards are team deliverables.
 

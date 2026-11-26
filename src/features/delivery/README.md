@@ -2,7 +2,25 @@
 
 **Owner** Hassan owns the workspace, submissions, history, and both the review controls and their server operations.
 
-Own the private workspace and its submission and review sections on both dashboards. The starter implements participant-scoped reads on `/workspace` and `/collaborations/[collaborationId]`. Start with [the working query](queries.ts) and [the collaboration creation contract](contract.ts). The local seed already includes an accepted beta application. Versioned submissions and review actions are the next deliverables.
+Own the private workspace and its submission and review sections on both dashboards. `/workspace` lists the viewer's collaborations and a delivery queue of items waiting on them. `/collaborations/[collaborationId]` shows the agreed brief, the viewer's next step (submit, revise, review, or wait), and the full version history with the feedback attached to each version.
+
+## Implementation
+
+| File | Contents |
+| --- | --- |
+| [`workflow.ts`](workflow.ts) | Zod input schemas, content validation by campaign type, status transitions, and the shared `DeliveryResult` type. No database access, so it is unit-tested directly. |
+| [`collaborations.ts`](collaborations.ts) | `openAcceptedCollaboration`, `lockCollaboration`, and `requireCollaborationParticipant`. |
+| [`submissions.ts`](submissions.ts) | `submitWork` and `reviewSubmission`, each one transaction that locks the collaboration row first. |
+| [`events.ts`](events.ts) | `notifyDeliveryEvent` queues a PostgreSQL `NOTIFY` inside the write transaction, so only committed changes are announced. `subscribeToDeliveryEvents` shares one `LISTEN` connection per server process. |
+| [`/api/delivery/events`](../../app/api/delivery/events/route.ts) | Server-Sent Events stream. Requires a session and forwards an event only to participants of that collaboration. The workspace and collaboration pages use [`LiveUpdates`](../../app/_components/live-updates.tsx) to re-render when the other participant acts. |
+| [`queries.ts`](queries.ts) | `listWorkspaces`, `getCollaboration`, and `listDeliveryTasks` for the dashboard queues. |
+| [`002_submissions_reviews.sql`](../../db/migrations/002_submissions_reviews.sql) | `submissions` with unique `(collaboration_id, version)` and `reviews` with unique `submission_id`. |
+
+Operations return `{ ok: true, data }` or `{ ok: false, code, fieldErrors? }`. Besides the shared codes, delivery returns `FORBIDDEN` when a participant attempts the other side's action, for example a builder submitting work. Outsiders always receive `NOT_FOUND`.
+
+Attachments go through the `AttachAssets` port from [portfolios](../portfolios/contract.ts). Until the asset store lands, `submitWork` uses `attachAssetsUnavailable`, which accepts submissions without attachments and rejects any asset ID. An implementation signals a failed owner, readiness, or context check by throwing `AttachmentRejected`, which `submitWork` reports as `INVALID_INPUT` on `assetIds` after rolling back. `getCollaboration` returns empty `attachmentIds` until asset associations can be read.
+
+Run `npm test` with `DATABASE_URL` set to a migrated database to include [the PostgreSQL workflow tests](../../../tests/delivery.db.test.ts). Without it, only the rule tests run.
 
 ## Inputs
 
