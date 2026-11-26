@@ -3,13 +3,18 @@ import { redirect } from "next/navigation";
 import { ActionLink } from "@/components/ui/action";
 import { Icon } from "@/components/ui/icon";
 import { getActor } from "@/platform/auth/server";
-import { listWorkspaces } from "@/features/delivery/queries";
+import { listDeliveryTasks, listWorkspaces } from "@/features/delivery/queries";
+import { DeliveryQueue } from "../_components/delivery-queue";
+import { LiveUpdates } from "../_components/live-updates";
 import { WorkspaceRow } from "./workspace-row";
 
 export default async function Workspace() {
   const actor = await getActor(await headers());
   if (!actor) redirect("/sign-in");
-  const workspaces = await listWorkspaces(actor);
+  const [workspaces, tasks] = await Promise.all([
+    listWorkspaces(actor),
+    listDeliveryTasks(actor),
+  ]);
 
   return (
     <>
@@ -20,6 +25,8 @@ export default async function Workspace() {
           stage.
         </p>
       </div>
+      <LiveUpdates />
+      <DeliveryQueue tasks={tasks} />
       {workspaces.length ? (
         <ul className="listing">
           {workspaces.map((work) => (
