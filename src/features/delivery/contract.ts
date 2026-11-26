@@ -22,6 +22,18 @@ export const agreedTerms = z.object({
  * @returns The collaboration ID belonging to the accepted application.
  * @throws On persistence failure so the caller rolls back the decision and slot allocation.
  */
+/**
+ * Thrown by an `AttachAssets` implementation when a requested asset fails the owner,
+ * readiness, context, or association check. `submitWork` reports it as `INVALID_INPUT`
+ * on `assetIds` after rolling back the submission. Any other error propagates.
+ */
+export class AttachmentRejected extends Error {
+  constructor(message = "One or more attachments cannot be used here.") {
+    super(message);
+    this.name = "AttachmentRejected";
+  }
+}
+
 export type OpenAcceptedCollaboration = (
   tx: PoolClient,
   applicationId: string,
