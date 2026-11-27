@@ -108,7 +108,7 @@ export async function getCollaboration(
   const work = rows[0];
   if (!work) return null;
   const history = await pool.query<
-    Omit<SubmissionVersion, "review" | "attachmentIds"> & {
+    Omit<SubmissionVersion, "review"> & {
       reviewId: string | null;
       decision: ReviewDecision | null;
       feedback: string | null;
@@ -117,7 +117,11 @@ export async function getCollaboration(
   >(
     `
     SELECT s.id, s.version, s.content_url AS "contentUrl", s.report,
-           s.created_at AS "submittedAt", r.id AS "reviewId", r.decision,
+           s.created_at AS "submittedAt",
+           ARRAY(SELECT id FROM assets
+                 WHERE submission_id = s.id AND state = 'ready'
+                 ORDER BY position, created_at) AS "attachmentIds",
+           r.id AS "reviewId", r.decision,
            r.feedback, r.created_at AS "reviewedAt"
     FROM submissions s LEFT JOIN reviews r ON r.submission_id = s.id
     WHERE s.collaboration_id = $1
@@ -135,8 +139,6 @@ export async function getCollaboration(
     submissions: history.rows.map(
       ({ reviewId, decision, feedback, reviewedAt, ...submission }) => ({
         ...submission,
-        // Asset associations live in the portfolio asset store once it is connected.
-        attachmentIds: [],
         review:
           reviewId && decision && reviewedAt
             ? { id: reviewId, decision, feedback, reviewedAt }

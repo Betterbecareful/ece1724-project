@@ -1,0 +1,113 @@
+.editor {
+  max-width: 720px;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.1rem, 4vw, 2rem);
+}
+.editor > label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.textarea {
+  width: 100%;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  background: transparent;
+}
+.textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.group {
+  display: grid;
+  gap: 0.75rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.group legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.linkRow label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.fileLabel {
+  font-weight: 600;
+}
+.linkRow {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+.images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.image {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  padding: 0.5rem;
+}
+.image img,
+.placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--paper);
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  padding: 0.5rem;
+}
+.image progress {
+  width: 100%;
+}
+.imageActions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.fileLabel input {
+  display: block;
+  margin-top: 0.4rem;
+  max-width: 100%;
+}
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin: 0;
+}
+.error {
+  color: var(--error);
+  font-size: 0.9rem;
+}
+.status:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  .linkRow {
+    grid-template-columns: 1fr;
+  }
+}

@@ -13,9 +13,12 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "test:db": "tsx --env-file-if-exists=.env.local --test --test-concurrency=1 tests/db/*.test.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1178.0",
+    "@aws-sdk/s3-request-presigner": "3.1178.0",
     "@fontsource-variable/dm-sans": "5.3.0",
     "@tailwindcss/postcss": "4.3.5",
     "better-auth": "1.7.27",
@@ -24,6 +27,7 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.5",
     "tailwind-merge": "3.7.1",
     "tailwindcss": "4.3.5",
     "zod": "4.6.7"
