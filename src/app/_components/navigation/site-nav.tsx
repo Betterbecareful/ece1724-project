@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ActionLink, Button } from "@/components/ui/action";
+import type { Actor } from "@/platform/auth/server";
 import { SignOut } from "../account-form";
 import { MenuGlyph } from "./menu-glyph";
 import styles from "./navigation.module.css";
@@ -15,15 +16,17 @@ const links = [
 ];
 
 /**
- * @param props - Whether the server found a signed-in actor.
+ * @param props - The verified actor's role, if signed in.
  * @returns Primary navigation with an active section and a keyboard-accessible mobile disclosure.
  */
-export function SiteNav({ signedIn }: { signedIn: boolean }) {
+export function SiteNav({ role }: { role: Actor["role"] | null }) {
   const pathname = usePathname();
   const [menu, setMenu] = useState({ open: false, animate: false });
   const toggle = useRef<HTMLButtonElement>(null);
   const container = useRef<HTMLDivElement>(null);
-  const visibleLinks = signedIn ? links : links.slice(0, 2);
+  const visibleLinks = role
+    ? [...links, { href: "/" + role, label: "Dashboard" }]
+    : links.slice(0, 2);
 
   function close() {
     setMenu({ open: false, animate: false });
@@ -107,7 +110,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
           })}
         </div>
         <div className={styles.actions}>
-          {signedIn ? (
+          {role ? (
             <SignOut />
           ) : (
             <>

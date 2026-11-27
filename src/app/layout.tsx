@@ -27,7 +27,7 @@ export default async function Layout({
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <SiteHeader signedIn={Boolean(actor)} />
+        <SiteHeader role={actor?.role ?? null} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

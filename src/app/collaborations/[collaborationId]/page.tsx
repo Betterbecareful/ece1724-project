@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { getActor } from "@/platform/auth/server";
+import { formatQuote } from "@/shared/currency";
 import {
   getCollaboration,
   type CollaborationDetail,
@@ -84,12 +85,7 @@ export default async function Collaboration({
             {work.acceptedQuote && (
               <div>
                 <dt>Accepted quote</dt>
-                <dd>
-                  {new Intl.NumberFormat("en-CA", {
-                    style: "currency",
-                    currency: work.acceptedQuote.currency,
-                  }).format(work.acceptedQuote.amountMinor / 100)}
-                </dd>
+                <dd>{formatQuote(work.acceptedQuote)}</dd>
               </div>
             )}
             <div>

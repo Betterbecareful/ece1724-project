@@ -1,16 +1,9 @@
+import { ActionLink } from "@/components/ui/action";
 import { Icon } from "@/components/ui/icon";
 import type { CampaignSummary } from "@/features/recruitment/queries";
 import { CampaignType } from "../_components/campaign-type";
-
-const deadlineFormat = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "numeric",
-  timeZone: "UTC",
-  timeZoneName: "short",
-});
+import { Deadline } from "../_components/recruitment/deadline";
+import { campaignPath } from "../_components/recruitment/links";
 
 function Availability({
   campaign,
@@ -37,9 +30,7 @@ function Availability({
       {!expired && !full && (
         <p className="listing-meta">
           <Icon name="calendar" size={15} />
-          <time dateTime={campaign.deadline.toISOString()}>
-            Apply by {deadlineFormat.format(campaign.deadline)}
-          </time>
+          <span>Apply by <Deadline value={campaign.deadline} /></span>
         </p>
       )}
     </div>
@@ -61,7 +52,11 @@ export function CampaignRow({
     <li className="listing-row campaign-row">
       <div>
         <CampaignType type={campaign.type} />
-        <h2>{campaign.product}</h2>
+        <h2>
+          <ActionLink variant="inline" href={campaignPath(campaign.id)} arrow="right">
+            {campaign.product}
+          </ActionLink>
+        </h2>
         <p className="listing-copy">{campaign.brief}</p>
         <div className="tag-list">
           <span className="tag">{campaign.platform}</span>

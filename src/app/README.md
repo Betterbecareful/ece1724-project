@@ -2,7 +2,7 @@
 
 Owns the Next.js route layout and the shared behavior of forms, navigation, and feedback. Feature directories provide their own queries, mutations, and interface components.
 
-The scaffold supplies the shared layout and session screens. Chengqi owns recruitment routes, Siddharth owns portfolio and media routes, and Hassan owns delivery routes. Each owner tests the frontend criteria on their feature. The initial working routes are `/`, `/campaigns`, `/contributors`, `/workspace`, `/collaborations/[collaborationId]`, `/sign-in`, `/sign-up`, and the auth handler. The table includes planned routes.
+The scaffold supplies the shared layout and session screens. Chengqi owns recruitment routes, Siddharth owns portfolio and media routes, and Hassan owns delivery routes. Each owner tests the frontend criteria on their feature. The table includes the planned portfolio detail, profile editor, and asset routes.
 
 | Route | Module |
 | --- | --- |

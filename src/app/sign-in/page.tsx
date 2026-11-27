@@ -1,4 +1,10 @@
 import { AccountForm } from "../_components/account-form";
-export default function SignIn() {
-  return <AccountForm />;
+import { recruitmentReturnTo } from "../_components/recruitment/links";
+
+export default async function SignIn({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
+  return <AccountForm returnTo={recruitmentReturnTo((await searchParams).returnTo)} />;
 }

@@ -12,10 +12,13 @@ const auth = createAuthClient({
 });
 
 /**
- * @param props - Set register for account creation and role selection.
+ * @param props - Set register for account creation and use a server-validated return path when available.
  * @returns The sign-in or registration form with status and validation feedback.
  */
-export function AccountForm({ register = false }: { register?: boolean }) {
+export function AccountForm({
+  register = false,
+  returnTo,
+}: { register?: boolean; returnTo?: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -36,13 +39,18 @@ export function AccountForm({ register = false }: { register?: boolean }) {
         : await auth.signIn.email({ email, password });
       if (result.error)
         setError(result.error.message ?? "Check your account details.");
-      else window.location.assign("/workspace");
+      else window.location.assign(returnTo ?? "/workspace");
     } catch {
       setError("Could not reach the account service. Try again.");
     } finally {
       setPending(false);
     }
   }
+  const alternatePath = register ? "/sign-in" : "/sign-up";
+  const alternateHref = returnTo
+    ? alternatePath + "?" + new URLSearchParams({ returnTo })
+    : alternatePath;
+
   return (
     <section className="panel auth-panel" aria-labelledby="auth-title">
       <h1 id="auth-title">{register ? "Create your account" : "Sign in"}</h1>
@@ -96,7 +104,7 @@ export function AccountForm({ register = false }: { register?: boolean }) {
       </form>
       <p className="auth-alternate">
         {register ? "Already have an account?" : "New to LaunchBridge?"}{" "}
-        <ActionLink variant="inline" href={register ? "/sign-in" : "/sign-up"}>
+        <ActionLink variant="inline" href={alternateHref}>
           {register ? "Sign in" : "Create an account"}
         </ActionLink>
       </p>

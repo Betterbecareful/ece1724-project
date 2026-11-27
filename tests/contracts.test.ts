@@ -5,6 +5,8 @@ import { agreedTerms } from "../src/features/delivery/contract";
 import { campaignFilters } from "../src/features/recruitment/queries";
 import { contributorFilters } from "../src/features/portfolios/queries";
 import { applicationDecision } from "../src/features/recruitment/contract";
+import { recruitmentReturnTo } from "../src/app/_components/recruitment/links";
+import { formatQuote } from "../src/shared/currency";
 
 test("directory and campaign queries accept URL page numbers and reject invalid pages", () => {
   for (const schema of [campaignFilters, contributorFilters]) {
@@ -37,4 +39,31 @@ test("the seeded agreement and builder decision match the delivery handoff", () 
       .success,
     false,
   );
+});
+
+test("sign-in returns only to an allowed recruitment page", () => {
+  for (const path of [
+    "/builder",
+    "/builder/campaigns/new",
+    "/contributor",
+    "/campaigns/launch-1",
+  ])
+    assert.equal(recruitmentReturnTo(path), path);
+  for (const path of [
+    "https://remote.example",
+    "//remote.example",
+    "/campaigns/%2f%2fremote.example",
+    "/campaigns/%5cremote.example",
+    "/campaigns/%2e%2e",
+    "/campaigns/%",
+    "/api/auth",
+  ])
+    assert.equal(recruitmentReturnTo(path), undefined);
+  assert.equal(recruitmentReturnTo(["/builder", "/contributor"]), undefined);
+});
+
+test("quote formatting uses each currency's minor-unit precision", () => {
+  assert.equal(formatQuote({ amountMinor: 1250, currency: "CAD" }), "CA$12.50");
+  assert.equal(formatQuote({ amountMinor: 1250, currency: "JPY" }), "¥1,250");
+  assert.match(formatQuote({ amountMinor: 1250, currency: "KWD" }), /1\.250/);
 });
