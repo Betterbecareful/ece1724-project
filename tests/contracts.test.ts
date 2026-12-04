@@ -67,3 +67,40 @@ test("quote formatting uses each currency's minor-unit precision", () => {
   assert.equal(formatQuote({ amountMinor: 1250, currency: "JPY" }), "¥1,250");
   assert.match(formatQuote({ amountMinor: 1250, currency: "KWD" }), /1\.250/);
 });
+
+test("pay amounts parse in each currency's units and budgets add the platform fee", async () => {
+  const { toMinorUnits, toMajorUnits } = await import("../src/shared/currency");
+  const { budgetFor } = await import("../src/features/payments/contract");
+  assert.equal(toMinorUnits("12.5", "CAD"), 1250);
+  assert.equal(toMinorUnits("1,250", "JPY"), 1250);
+  for (const [value, currency] of [
+    ["12.345", "CAD"],
+    ["12.5", "JPY"],
+    ["-3", "CAD"],
+    ["", "CAD"],
+    ["10", "cad"],
+  ])
+    assert.equal(toMinorUnits(value, currency), undefined);
+  assert.equal(toMajorUnits(1250, "CAD"), "12.50");
+
+  const budget = budgetFor(
+    {
+      currency: "CAD",
+      lines: [
+        { label: "Scan two receipts", amountMinor: 1500 },
+        { label: "Export expense report", amountMinor: 1500 },
+        { label: "Bug report write-up", amountMinor: 1000 },
+      ],
+      perContributorMinor: 4000,
+    },
+    3,
+  );
+  assert.deepEqual(
+    budget.lines.map((line) => line.totalMinor),
+    [4500, 4500, 3000],
+  );
+  assert.deepEqual(
+    [budget.subtotalMinor, budget.feeMinor, budget.totalMinor],
+    [12000, 1200, 13200],
+  );
+});

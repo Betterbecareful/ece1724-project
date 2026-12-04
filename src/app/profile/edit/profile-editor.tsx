@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import type { MyProfile } from "@/features/portfolios/queries";
 import { saveProfileAction } from "./actions";
 import { sendImage } from "@/app/_components/image-upload";
+import { cn } from "@/shared/classnames";
 import styles from "./profile-editor.module.css";
 
 type Upload = {
@@ -41,6 +42,7 @@ export function ProfileEditor({ initial }: { initial: MyProfile | null }) {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [status, setStatus] = useState("");
   const [profileId, setProfileId] = useState(initial?.profileId);
+  const [dragging, setDragging] = useState(false);
   const [pending, startTransition] = useTransition();
   const uploading = uploads.some((item) => !item.assetId && !item.error);
 
@@ -223,10 +225,33 @@ export function ProfileEditor({ initial }: { initial: MyProfile | null }) {
           ))}
         </ul>
         {fieldError("assetIds")}
-        <label className={styles.fileLabel}>
-          Add images
+        <label
+          className={cn(
+            "grid min-h-[44px] cursor-pointer justify-items-center rounded-[var(--control-radius)] border border-dashed px-4 py-3 text-center text-[var(--brand)] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--focus)] has-[:focus-visible]:outline",
+            dragging
+              ? "border-[var(--brand)] bg-[var(--brand-tint)]"
+              : "border-[var(--control-line)] bg-[var(--paper)] hover:bg-[var(--brand-tint)]",
+          )}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            addFiles(event.dataTransfer.files);
+          }}
+        >
+          <span className="font-semibold">
+            {uploads.length ? "Add more images" : "Add images"}
+          </span>
+          <span className="font-normal text-muted-foreground">
+            or drop them here
+          </span>
           <input
             type="file"
+            className="sr-only"
             accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             multiple
             onChange={(e) => {

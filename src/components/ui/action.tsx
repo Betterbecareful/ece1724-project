@@ -1,41 +1,43 @@
-import type { ComponentProps, ComponentPropsWithRef } from "react";
+import type { ComponentProps } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/shared/classnames";
-import { Icon } from "./icon";
-import styles from "./action.module.css";
+import { Button as BaseButton } from "./button";
 
-type ActionVariant = "primary" | "outline" | "quiet";
-type ButtonProps = ComponentPropsWithRef<"button"> & {
-  variant?: ActionVariant;
+const variants = {
+  primary: "default",
+  outline: "outline",
+  quiet: "ghost",
+  inline: "link",
+} as const;
+
+type ActionVariant = keyof typeof variants;
+type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "variant"> & {
+  variant?: Exclude<ActionVariant, "inline">;
 };
 type ActionLinkProps = ComponentProps<typeof Link> & {
-  variant?: ActionVariant | "inline";
+  variant?: ActionVariant;
   arrow?: "left" | "right";
 };
 
+const arrowMotion =
+  "transition-transform duration-[180ms] ease-soft motion-reduce:transition-none";
+
 /**
- * @param props - Native button attributes and an optional visual variant.
- * @returns A button with shared press feedback. Set type to submit for forms.
+ * @param props - shadcn/ui Button attributes with this project's variant names.
+ * @returns The shadcn/ui Button. Set type to submit for forms.
  */
 export function Button({
   variant = "primary",
   type = "button",
-  className,
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      {...props}
-      type={type}
-      data-slot="action"
-      className={cn(styles.control, styles[variant], className)}
-    />
-  );
+  return <BaseButton {...props} type={type} variant={variants[variant]} />;
 }
 
 /**
  * @param props - Next.js link attributes, a visual variant, and an optional directional arrow.
- * @returns A navigable link with the same feedback as other actions.
+ * @returns A navigable link rendered through the shadcn/ui Button.
  */
 export function ActionLink({
   variant = "primary",
@@ -45,22 +47,37 @@ export function ActionLink({
   ...props
 }: ActionLinkProps) {
   return (
-    <Link
-      {...props}
-      data-slot="action"
+    <BaseButton
+      asChild
+      variant={variants[variant]}
       className={cn(
-        variant !== "inline" && styles.control,
-        styles[variant],
+        "group/action",
+        variant === "inline" &&
+          "h-auto min-w-0 shrink justify-start gap-1.5 p-0 text-left text-[length:inherit] leading-[inherit] font-[680] tracking-[inherit] whitespace-normal has-[>svg]:px-0",
         className,
       )}
     >
-      {arrow === "left" && (
-        <Icon name="arrowLeft" size={17} className={styles.arrowLeft} />
-      )}
-      {children}
-      {arrow === "right" && (
-        <Icon name="arrowRight" size={18} className={styles.arrowRight} />
-      )}
-    </Link>
+      <Link {...props}>
+        {arrow === "left" && (
+          <ArrowLeft
+            aria-hidden="true"
+            className={cn(
+              "size-[17px] group-hover/action:-translate-x-[3px]",
+              arrowMotion,
+            )}
+          />
+        )}
+        {children}
+        {arrow === "right" && (
+          <ArrowRight
+            aria-hidden="true"
+            className={cn(
+              "size-[18px] group-hover/action:translate-x-[3px]",
+              arrowMotion,
+            )}
+          />
+        )}
+      </Link>
+    </BaseButton>
   );
 }

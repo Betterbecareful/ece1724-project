@@ -1,8 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Button } from "@/components/ui/action";
+import { Button } from "@/components/ui/button";
+import { FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { Product } from "@/features/recruitment/campaigns/queries";
 import type { ManagedCampaign } from "@/features/recruitment/campaigns/records";
@@ -29,7 +37,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
   return (
     <form action={action} aria-busy={pending}>
-      <fieldset className="form-column !mb-0" disabled={pending}>
+      <FieldSet className="mt-6 gap-4" disabled={pending}>
         <FormField name="name" label="Product name" state={state}>
           {(attributes) => (
             <Input
@@ -55,10 +63,10 @@ export function ProductForm({ product }: { product?: Product }) {
           )}
         </FormField>
         <FormFeedback state={state} />
-        <Button type="submit">
+        <Button type="submit" className="w-full">
           {pending ? "Saving…" : product ? "Save product" : "Add product"}
         </Button>
-      </fieldset>
+      </FieldSet>
     </form>
   );
 }
@@ -76,7 +84,7 @@ export function CampaignEditor({
     platform: campaign?.platform ?? "",
     category: campaign?.category ?? "",
     brief: campaign?.brief ?? "",
-    deadline: campaign?.deadline.toISOString().slice(0, -1) ?? "",
+    deadline: campaign?.deadline.toISOString().slice(0, 16) ?? "",
     capacity: campaign ? String(campaign.capacity) : "1",
     compensationTerms: campaign?.compensationTerms ?? "",
   };
@@ -109,31 +117,35 @@ export function CampaignEditor({
 
   return (
     <form action={action} aria-busy={pending}>
-      <fieldset className="form-column !mb-0" disabled={pending}>
+      <FieldSet className="mt-6 gap-4" disabled={pending}>
         <FormField name="productId" label="Product" state={state}>
           {(attributes) => (
-            <select
-              {...attributes}
+            <Select
               name="productId"
               value={fields.productId}
-              onChange={(event) => change("productId", event.target.value)}
+              onValueChange={(value) => change("productId", value)}
               required
             >
-              {products.map((product) => (
-                <option value={product.id} key={product.id}>
-                  {product.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger {...attributes} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {products.map((product) => (
+                  <SelectItem value={product.id} key={product.id}>
+                    {product.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         </FormField>
         {fixedType ? (
           <div className="grid gap-1">
-            <span className="text-sm font-semibold">Campaign type</span>
+            <span className="text-sm font-medium">Campaign type</span>
             <p>{fixedType === "beta" ? "Beta testing" : "UGC content"}</p>
             <input type="hidden" name="type" value={fixedType} />
             {fieldErrors(state, "type")?.map((error) => (
-              <p role="alert" key={error}>
+              <p role="alert" className="text-sm" key={error}>
                 {error}
               </p>
             ))}
@@ -141,17 +153,21 @@ export function CampaignEditor({
         ) : (
           <FormField name="type" label="Campaign type" state={state}>
             {(attributes) => (
-              <select
-                {...attributes}
+              <Select
                 name="type"
                 value={effectiveType}
-                onChange={(event) =>
-                  change("type", event.target.value === "ugc" ? "ugc" : "beta")
+                onValueChange={(value) =>
+                  change("type", value === "ugc" ? "ugc" : "beta")
                 }
               >
-                <option value="beta">Beta testing</option>
-                <option value="ugc">UGC content</option>
-              </select>
+                <SelectTrigger {...attributes} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="beta">Beta testing</SelectItem>
+                  <SelectItem value="ugc">UGC content</SelectItem>
+                </SelectContent>
+              </Select>
             )}
           </FormField>
         )}
@@ -252,10 +268,10 @@ export function CampaignEditor({
           )}
         </FormField>
         <FormFeedback state={state} />
-        <Button type="submit">
+        <Button type="submit" className="w-full">
           {pending ? "Saving…" : campaign ? "Save campaign" : "Save draft"}
         </Button>
-      </fieldset>
+      </FieldSet>
     </form>
   );
 }

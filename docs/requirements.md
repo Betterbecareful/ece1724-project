@@ -8,11 +8,11 @@ How LaunchBridge meets the ECE1724 project requirements, with the code that demo
 | --- | --- | --- |
 | TypeScript for frontend and backend | Done | All of `src/`, `scripts/`, and `tests/` |
 | Next.js (App Router) | Done | `src/app` |
-| Tailwind CSS | Done | `src/app/globals.css`, delivery screens in `src/app/collaborations/[collaborationId]`, `src/app/_components/live-updates.tsx` |
-| shadcn/ui components | Done | `components.json`, `src/components/ui/` (Input, Textarea, Card, Badge) |
-| Responsive design | Done, needs a phone-width check | Media queries in `src/app/globals.css`, wrapping Tailwind layouts |
+| Tailwind CSS | Done | Theme tokens, base styles, and a few `@apply` layout classes in `src/app/globals.css`. Pages and components under `src/app` style themselves with utilities; no CSS Modules remain. |
+| shadcn/ui components | Done | `components.json`; components added with the shadcn CLI in `src/components/ui/` (Button, Input, Label, Field, Select, NativeSelect, Item, Empty, Avatar, Alert, Separator, Skeleton, DropdownMenu, Pagination), alongside Textarea, Card, and Badge. Icons come from `lucide-react`. |
+| Responsive design | Done | Tailwind breakpoints in the components (`sm`, `md`, `lg`, and a 480 px cutoff for stacked rows). No horizontal overflow at 375 px on the public, builder, and workspace routes (checked November 26, 2026). |
 | PostgreSQL | Done | `src/db/migrations`, `src/db/pool.ts` |
-| Cloud storage upload and download | Done, needs a check against a real Spaces bucket | `src/features/portfolios/assets/storage.ts` (DigitalOcean Spaces when `SPACES_BUCKET` is set, `./.storage` locally), `POST /api/assets`, `GET /api/assets/[assetId]` redirecting to 5-minute signed URLs |
+| Cloud storage upload and download | Done. Checked against a private DigitalOcean Spaces bucket in `tor1` on December 4, 2026 with `npm run storage:check` and a real upload | `src/features/portfolios/assets/storage.ts` (DigitalOcean Spaces when `SPACES_BUCKET` is set, `./.storage` locally), `POST /api/assets`, `GET /api/assets/[assetId]` redirecting to 5-minute signed URLs |
 
 ## Architecture: Option A, Next.js full-stack
 
@@ -32,9 +32,12 @@ How LaunchBridge meets the ECE1724 project requirements, with the code that demo
 
 ## Demo checklist
 
-1. Sign in as `builder-1@example.test` and `creator-1@example.test` in two browser windows.
-2. Open the same collaboration in both. Both show "Live updates on".
-3. The contributor submits version 1. The builder's page updates without a reload.
-4. The builder requests changes. The contributor sees the feedback appear live and submits version 2.
-5. The builder approves version 2. Version 1 and its feedback remain in the history.
-6. Sign in as `tester-2@example.test` and open the same URL. It returns 404.
+The [live demo run sheet](demo.md) has the timed version with setup, text to paste, and fallbacks.
+
+1. Run `npm run db:reset`, then sign in as `builder-1@example.test` and `creator-1@example.test` in two browser profiles.
+2. The builder accepts Alex Kim on the Receipt Relay beta. The contributor's workspace lists the new collaboration without a reload.
+3. Open the collaboration in both windows. Both show "Live updates on".
+4. The contributor attaches `docs/demo/faded-receipt.jpg` and submits version 1. The builder's page updates without a reload, and the photo appears upright.
+5. The builder requests changes. The contributor sees the feedback appear live and submits version 2.
+6. The builder approves version 2. Version 1, its photo, and its feedback remain in the history.
+7. Sign in as any other account and open the same URL. It returns 404.

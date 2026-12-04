@@ -4,6 +4,8 @@ import type { CollaborationStatus, ReviewDecision } from "./workflow";
 
 export type WorkspaceSummary = {
   id: string;
+  /** Seeds the product's accent color. */
+  productId: string;
   product: string;
   brief: string;
   type: "ugc" | "beta";
@@ -57,7 +59,7 @@ export async function listWorkspaces(
 ): Promise<WorkspaceSummary[]> {
   const { rows } = await getPool().query<WorkspaceSummary>(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status
     ${scopedWorkspaces}
       AND ($2::text IS NULL OR w.id = $2)
@@ -92,7 +94,7 @@ export async function getCollaboration(
     }
   >(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status,
            w.agreed_terms->>'compensationTerms' AS "compensationTerms",
            w.agreed_terms->'acceptedQuote' AS "acceptedQuote",
@@ -157,7 +159,7 @@ export async function getCollaboration(
 export async function listDeliveryTasks(actor: Actor): Promise<DeliveryTask[]> {
   const { rows } = await getPool().query<DeliveryTask>(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status,
            COALESCE((SELECT max(version) FROM submissions s WHERE s.collaboration_id = w.id), 0) AS "latestVersion",
            CASE w.status WHEN 'in_review' THEN 'review'

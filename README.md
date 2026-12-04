@@ -26,7 +26,30 @@ npm run db:seed
 npm run dev
 ```
 
-Open [LaunchBridge locally](http://localhost:3000). Sign in as `creator-1@example.test` or `builder-1@example.test` to open the seeded beta workspace. `tester-2@example.test` is outside that collaboration. Data comes from PostgreSQL. The seed creates sample records once and preserves existing edits on reruns.
+Open [LaunchBridge locally](http://localhost:3000). Sign in as `creator-1@example.test` or `builder-1@example.test` to open the seeded beta workspace. `tester-2@example.test` is outside that collaboration. Data comes from PostgreSQL. The seed creates sample records once and preserves existing edits on reruns. `npm run db:reset` empties a local database and image store, then migrates and seeds again. The [live demo run sheet](docs/demo.md) walks through the presentation demo.
+
+### Image storage on DigitalOcean Spaces
+
+Uploaded images go to `./.storage` until `SPACES_BUCKET` is set. To store them in DigitalOcean Spaces:
+
+1. In the DigitalOcean control panel, create a Spaces bucket in Toronto (`tor1`) with file listing restricted. It needs no CDN and no CORS rule: the server uploads every image, and browsers read objects only through 5-minute signed URLs.
+2. Under **Spaces Object Storage → Access Keys**, create a key with limited access: read, write, and delete on that bucket only.
+3. In `.env.local`, set `SPACES_BUCKET` to the bucket name and `SPACES_KEY` and `SPACES_SECRET` to the key. `SPACES_ENDPOINT` and `SPACES_REGION` default to Toronto in `.env.example`; change both for another region.
+4. Run `npm run storage:check`. It uploads a test object, downloads it through a signed URL, confirms that an unsigned URL is refused, and deletes it.
+
+Restart `npm run dev` after changing these values. A fresh `npm run db:seed` writes the sample images to the bucket. For a database that already holds images in `./.storage`, `npm run storage:push-local` copies them to the bucket under the same keys. `npm run db:reset` empties only the database: objects already in a bucket stay there, unreferenced.
+
+### Double-booking demo
+
+Accepting an applicant locks the campaign row (`SELECT … FOR UPDATE`) before counting the remaining slots, so two builders' simultaneous accepts cannot both take the last slot. Three ways to show it:
+
+- **Race lab.** Open [/demo/double-booking](http://localhost:3000/demo/double-booking) and run the race. It fires 2–6 simultaneous accepts at a one-slot, CA$75 campaign twice: through `decideApplication`, and through the same check-then-write with the lock removed. With the lock, one request is accepted and the rest wait, then receive `CAMPAIGN_FULL`. Without it, every request is accepted and each reserves CA$75, so three requests overspend the budget by CA$150. Each run uses temporary records and deletes them. The lab runs only when `DATABASE_URL` points at localhost.
+- **Terminal.** `npm run demo:race -- 4 400` prints the same comparison for 4 requests that each spend 400 ms writing.
+- **Seeded campaigns.** As `builder-1@example.test`, Notebook (UGC) and Receipt Relay (beta, last of 3 slots) each have two pending applicants for one slot. As `builder-2@example.test`, Palette Bench (UGC) has three, and Trail Cache's offline-sync beta is already full. Open a campaign's applicants in two tabs and accept a different applicant in each. The second tab reports that no slots remain, and its applicant stays pending.
+
+### Payments
+
+Builders set what each tester or creator earns, part by part, on the campaign page. The budget multiplies each part by the slot count and adds a 10% platform fee. Accepting an applicant reserves their pay in the same transaction that takes the slot. Approved work becomes due, and the builder records the payment, which is made outside LaunchBridge. As `builder-1@example.test`, the dashboard shows Priya paid and Jordan owed for Receipt Relay. As `tester-4@example.test`, the dashboard shows Priya's earnings. See [Payments](src/features/payments/README.md).
 
 ## Module directory
 
@@ -34,6 +57,7 @@ Open [LaunchBridge locally](http://localhost:3000). Sign in as `creator-1@exampl
 | --- | --- | --- | --- |
 | [Campaign recruitment](src/features/recruitment/README.md) | Chengqi Li | Product and campaign management, public discovery, application decisions, and role dashboards linked to private collaborations | Connect applicant summaries to portfolio detail pages when those routes land |
 | [Contributor portfolios and media](src/features/portfolios/README.md) | Siddharth Joshi | Filterable public contributor directory | Edit a portfolio, upload an image, and serve authorized previews |
+| [Payments](src/features/payments/README.md) | Chengqi Li | Per-part pay and campaign budgets, pay reserved at acceptance, payment records, and earnings on both dashboards | Release reserved pay when a campaign closes before the work is delivered |
 | [Delivery and review](src/features/delivery/README.md) | Hassan Sohail | Submit → request changes → approve with version history, live updates over Server-Sent Events, delivery queues, and PostgreSQL workflow tests | Connect `attachAssets` and attachment previews once the asset store lands |
 
 The scaffold supplies the shared [route layout](src/app/README.md), [Better Auth session helper](src/platform/auth/server.ts), and [PostgreSQL connection and migration runner](src/db/README.md). Each owner extends their feature’s screens, server operations, tables, and tests. The builder and contributor dashboards compose recruitment summaries and delivery queues.

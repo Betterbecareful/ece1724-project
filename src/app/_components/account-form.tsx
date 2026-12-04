@@ -1,10 +1,23 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { useState, type FormEvent } from "react";
-import { ActionLink, Button } from "@/components/ui/action";
+import { CircleAlert } from "lucide-react";
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
+import { ActionLink } from "@/components/ui/action";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
 import type { getAuth } from "@/platform/auth/server";
 
 const auth = createAuthClient({
@@ -52,71 +65,101 @@ export function AccountForm({
     : alternatePath;
 
   return (
-    <section className="panel auth-panel" aria-labelledby="auth-title">
-      <h1 id="auth-title">{register ? "Create your account" : "Sign in"}</h1>
+    <Card
+      className="mx-auto max-w-[440px] p-[clamp(1.15rem,5vw,2.5rem)]"
+      aria-labelledby="auth-title"
+    >
+      <h1 id="auth-title" className="text-[clamp(1.8rem,5vw,2.35rem)]">
+        {register ? "Create your account" : "Sign in"}
+      </h1>
+      {/* POST keeps the password out of the URL if the form is submitted before hydration. */}
       <form
-        className="form-column"
+        className="my-6"
+        method="post"
         onSubmit={submit}
         aria-describedby={error ? "auth-error" : undefined}
         aria-busy={pending}
       >
-        {register && (
-          <>
-            <label>
-              Name
-              <Input name="name" required autoComplete="name" />
-            </label>
-            <label>
-              How will you use LaunchBridge?
-              <select name="role">
-                <option value="contributor">
-                  Try products, test them, or create UGC
-                </option>
-                <option value="builder">
-                  Find people for my product launch
-                </option>
-              </select>
-            </label>
-          </>
-        )}
-        <label>
-          Email
-          <Input name="email" type="email" required autoComplete="email" />
-        </label>
-        <label>
-          Password
-          <Input
-            name="password"
-            type="password"
-            required
-            minLength={register ? 8 : undefined}
-            autoComplete={register ? "new-password" : "current-password"}
-          />
-        </label>
-        {error && (
-          <p id="auth-error" role="alert">
-            {error}
-          </p>
-        )}
-        <Button type="submit" disabled={pending}>
-          {pending ? "Please wait…" : register ? "Create account" : "Sign in"}
-        </Button>
+        <FieldGroup className="gap-4">
+          {register && (
+            <>
+              <Field>
+                <FieldLabel htmlFor="auth-name">Name</FieldLabel>
+                <Input id="auth-name" name="name" required autoComplete="name" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="auth-role">
+                  How will you use LaunchBridge?
+                </FieldLabel>
+                <Select name="role" defaultValue="contributor">
+                  <SelectTrigger id="auth-role" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="contributor">
+                      Try products, test them, or create UGC
+                    </SelectItem>
+                    <SelectItem value="builder">
+                      Find people for my product launch
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+            </>
+          )}
+          <Field>
+            <FieldLabel htmlFor="auth-email">Email</FieldLabel>
+            <Input
+              id="auth-email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="auth-password">Password</FieldLabel>
+            <Input
+              id="auth-password"
+              name="password"
+              type="password"
+              required
+              minLength={register ? 8 : undefined}
+              autoComplete={register ? "new-password" : "current-password"}
+            />
+          </Field>
+          {error && (
+            <Alert id="auth-error" variant="destructive">
+              <CircleAlert aria-hidden="true" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+          <Button type="submit" disabled={pending} className="w-full">
+            {pending ? "Please wait…" : register ? "Create account" : "Sign in"}
+          </Button>
+        </FieldGroup>
       </form>
-      <p className="auth-alternate">
+      <Separator />
+      <p className="pt-2.5 text-[0.9rem] text-muted-foreground">
         {register ? "Already have an account?" : "New to LaunchBridge?"}{" "}
-        <ActionLink variant="inline" href={alternateHref}>
+        <ActionLink
+          variant="inline"
+          className="min-h-11 underline underline-offset-[0.2em]"
+          href={alternateHref}
+        >
           {register ? "Sign in" : "Create an account"}
         </ActionLink>
       </p>
-    </section>
+    </Card>
   );
 }
+
 /**
- * @returns A sign-out control with feedback if the session could not be closed.
+ * @returns The sign-out request and whether the last attempt failed, for any control that triggers it.
  */
-export function SignOut() {
+export function useSignOut() {
   const [failed, setFailed] = useState(false);
-  async function submit() {
+  async function signOut() {
     try {
       const res = await auth.signOut();
       if (res.error) setFailed(true);
@@ -125,12 +168,24 @@ export function SignOut() {
       setFailed(true);
     }
   }
+  return { signOut, failed };
+}
+
+/**
+ * @returns A sign-out control with feedback if the session could not be closed.
+ */
+export function SignOut() {
+  const { signOut, failed } = useSignOut();
   return (
     <>
-      <Button variant="quiet" onClick={submit}>
+      <Button variant="ghost" className="text-primary" onClick={signOut}>
         Sign out
       </Button>
-      {failed && <span role="alert">Sign-out failed.</span>}
+      {failed && (
+        <span role="alert" className="text-sm">
+          Sign-out failed.
+        </span>
+      )}
     </>
   );
 }

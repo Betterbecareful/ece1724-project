@@ -13,6 +13,7 @@ The scaffold supplies the shared layout and session screens. Chengqi owns recrui
 | `/builder/products`, `/builder/campaigns/new`, `/builder/campaigns/[campaignId]` | [Campaigns](../features/recruitment/campaigns/README.md), [applications](../features/recruitment/applications/README.md) |
 | `/collaborations/[collaborationId]` | [Collaborations](../features/delivery/README.md) |
 | `/api/assets`, `/api/assets/[assetId]` | [Assets](../features/portfolios/assets/README.md) |
+| `/demo/double-booking` (local database only) | [Recruitment double-booking lab](../features/recruitment/README.md) |
 
 ## Inputs
 

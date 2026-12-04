@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { inTransaction } from "@/db/pool";
 import { openAcceptedCollaboration } from "@/features/delivery/collaborations";
 import type { OpenAcceptedCollaboration } from "@/features/delivery/contract";
+import { reservePayout } from "@/features/payments/payouts";
 import type { Actor } from "@/platform/auth/server";
 import { lockCampaign } from "../campaigns/records";
 import {
@@ -19,7 +20,7 @@ import { applicationQuoteSql } from "./queries";
  * Insert a pending application in a recruitment transaction under the campaign lock.
  * @param actor - Verified session actor or null.
  * @param input - Campaign ID, pitch, and optional quote with an integer amount in minor currency units and a three-letter currency code.
- * @returns The pending application ID or a recruitment error.
+ * @returns The pending application ID or a recruitment error. A quote on a fixed-pay campaign returns `INVALID_INPUT`.
  * @throws If the recruitment transaction fails.
  */
 export async function apply(
@@ -44,6 +45,22 @@ export async function apply(
       return { ok: false, code: "INVALID_STATE" };
     if (campaign.remainingSlots <= 0)
       return { ok: false, code: "CAMPAIGN_FULL" };
+    if (quote) {
+      const fixedPay = await tx.query(
+        "SELECT 1 FROM campaign_pay_items WHERE campaign_id = $1 LIMIT 1",
+        [campaignId],
+      );
+      if (fixedPay.rowCount)
+        return {
+          ok: false,
+          code: "INVALID_INPUT",
+          fieldErrors: {
+            "quote.amountMinor": [
+              "This campaign pays a fixed amount, so leave the quote empty.",
+            ],
+          },
+        };
+    }
 
     const applicationId = randomUUID();
     const result = await tx.query(
@@ -66,8 +83,9 @@ export async function apply(
 }
 
 /**
- * Decide as the verified campaign owner. An acceptance and its delivery
- * workspace use one transaction. A successful retry returns the saved workspace.
+ * Decide as the verified campaign owner. An acceptance, its delivery workspace,
+ * and the contributor's reserved pay use one transaction. A successful retry
+ * returns the saved workspace.
  * @param actor - Verified session actor or null.
  * @param input - Application ID and accept or reject decision.
  * @param options - Optional replacement for the delivery workspace writer, called inside recruitment's transaction.
@@ -167,6 +185,11 @@ export async function decideApplication(
         acceptedQuote: application.quote,
       },
     );
+    await reservePayout(tx, {
+      collaborationId,
+      campaignId: campaign.id,
+      acceptedQuote: application.quote,
+    });
     return {
       ok: true,
       data: {

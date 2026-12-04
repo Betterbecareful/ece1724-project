@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { Icon } from "@/components/ui/icon";
+import { cn } from "@/shared/classnames";
 import { audiences } from "./audiences";
-import styles from "./launch-network.module.css";
 
 const connections = {
   early: {
@@ -18,6 +18,31 @@ const connections = {
     tone: "orange",
   },
 } as const;
+
+const tones = {
+  green:
+    "[--network-line:#17594a] [--network-strong:#104635] [--node-surface:#fff] [--highlight-surface:var(--brand-tint)] [--node-border:#a5c1af]",
+  orange:
+    "[--network-line:#a14c28] [--network-strong:#8a3f23] [--node-surface:#fff7ef] [--highlight-surface:var(--flare-tint)] [--node-border:#dcb196]",
+};
+
+/** `--on` is 1 while the matching link in the surrounding `group/guide` is hovered or keyboard-focused. */
+const active = {
+  early: "",
+  beta: "group-has-[[data-audience-preview=beta]:hover]/guide:[--on:1] group-has-[[data-audience-preview=beta]:focus-visible]/guide:[--on:1]",
+  ugc: "group-has-[[data-audience-preview=ugc]:hover]/guide:[--on:1] group-has-[[data-audience-preview=ugc]:focus-visible]/guide:[--on:1]",
+};
+
+/** `--dim` is 1 for a connector while the link of a different audience is hovered. */
+const dimmed = {
+  early: "group-has-[[data-audience-preview]:hover]/guide:[--dim:1]",
+  beta: "group-has-[[data-audience-preview=ugc]:hover]/guide:[--dim:1]",
+  ugc: "group-has-[[data-audience-preview=beta]:hover]/guide:[--dim:1]",
+};
+
+const feedback =
+  "duration-[180ms] ease-soft motion-reduce:transition-none";
+const scaled = "origin-center [transform-box:fill-box] transition-[scale]";
 
 function ProductTile() {
   return (
@@ -76,7 +101,7 @@ export function LaunchNetwork() {
 
   return (
     <svg
-      className={styles.network}
+      className="block h-auto w-full"
       aria-hidden="true"
       focusable="false"
       width="500"
@@ -122,21 +147,24 @@ export function LaunchNetwork() {
 
         return (
           <g
-            className={styles.connector}
-            data-network-part={id}
-            data-network-connector=""
-            data-tone={tone}
+            className={cn(
+              tones[tone],
+              active[id],
+              dimmed[id],
+              "opacity-[calc(1-0.55*var(--dim,0))] transition-opacity",
+              feedback,
+            )}
             key={id}
           >
             <path
-              className={styles.track}
+              className="stroke-[color:var(--network-line)]"
               d={path}
               strokeWidth="2"
               strokeDasharray="4 7"
               strokeLinecap="round"
             />
             <path
-              className={styles.signal}
+              className="stroke-[color:var(--network-strong)] opacity-[var(--on,0)] transition-[stroke-dashoffset,opacity] duration-[320ms] ease-soft [stroke-dasharray:1] [stroke-dashoffset:calc(1-var(--on,0))] motion-reduce:transition-none"
               d={path}
               pathLength="1"
               strokeWidth="2.5"
@@ -151,13 +179,19 @@ export function LaunchNetwork() {
 
         return (
           <g
-            className={styles.audience}
-            data-network-part={id}
-            data-tone={tone}
+            className={cn(
+              tones[tone],
+              active[id],
+              "text-[color:var(--network-line)]",
+            )}
             key={id}
           >
             <circle
-              className={styles.port}
+              className={cn(
+                "scale-[calc(1+0.25*var(--on,0))] stroke-[color:var(--network-line)]",
+                scaled,
+                feedback,
+              )}
               cx="230"
               cy={start}
               r="4"
@@ -165,9 +199,18 @@ export function LaunchNetwork() {
               strokeWidth="2"
             />
             <g transform={`translate(346 ${top})`}>
-              <g className={styles.node}>
+              <g
+                className={cn(
+                  "scale-[calc(1+0.06*var(--on,0))]",
+                  scaled,
+                  feedback,
+                )}
+              >
                 <rect
-                  className={styles.nodeShadow}
+                  className={cn(
+                    "translate-y-[calc(2px*var(--on,0))] fill-[var(--network-line)] opacity-[0.09] transition-[translate]",
+                    feedback,
+                  )}
                   x="3"
                   y="5"
                   width="87"
@@ -175,7 +218,10 @@ export function LaunchNetwork() {
                   rx="15"
                 />
                 <rect
-                  className={styles.nodeSurface}
+                  className={cn(
+                    "fill-[color-mix(in_srgb,var(--highlight-surface)_calc(var(--on,0)*100%),var(--node-surface))] stroke-[color:color-mix(in_srgb,var(--network-strong)_calc(var(--on,0)*100%),var(--node-border))] transition-[fill,stroke]",
+                    feedback,
+                  )}
                   width="87"
                   height="58"
                   rx="15"

@@ -1,5 +1,8 @@
 import { ActionLink } from "@/components/ui/action";
+import { Card } from "@/components/ui/card";
 import { listMyProducts } from "@/features/recruitment/campaigns/queries";
+import { EmptyState } from "../../../_components/empty-state";
+import { BackLink, PageHeading } from "../../../_components/page-heading";
 import { requireRecruitmentRole } from "../../../_components/recruitment/actor";
 import { CampaignEditor } from "../../../_components/recruitment/editor-forms";
 
@@ -11,29 +14,16 @@ export default async function NewCampaignPage() {
   const products = await listMyProducts(actor);
   return (
     <>
-      <ActionLink
-        variant="inline"
-        className="back-link"
-        href="/builder"
-        arrow="left"
-      >
-        Dashboard
-      </ActionLink>
-      <div className="page-heading">
-        <h1>New campaign</h1>
-      </div>
+      <BackLink href="/builder">Dashboard</BackLink>
+      <PageHeading title="New campaign" />
       {products.length ? (
-        <section
-          className="panel detail-panel max-w-3xl"
-          aria-label="Campaign editor"
-        >
+        <Card className="max-w-3xl [&>form>fieldset]:mt-0" aria-label="Campaign editor">
           <CampaignEditor products={products} />
-        </section>
+        </Card>
       ) : (
-        <div className="empty-state">
-          <p>Add a product before creating its first campaign.</p>
+        <EmptyState title="Add a product before creating its first campaign.">
           <ActionLink href="/builder/products">Add a product</ActionLink>
-        </div>
+        </EmptyState>
       )}
     </>
   );

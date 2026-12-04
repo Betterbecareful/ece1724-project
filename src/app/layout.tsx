@@ -24,11 +24,18 @@ export default async function Layout({
   return (
     <html lang="en">
       <body>
-        <a className="skip" href="#main">
+        <a
+          className="fixed top-3 left-3 z-20 -translate-y-[200%] bg-card p-3 focus:translate-y-0"
+          href="#main"
+        >
           Skip to content
         </a>
         <SiteHeader role={actor?.role ?? null} />
-        <main id="main" tabIndex={-1}>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto w-[min(calc(100%-2*var(--gutter)),var(--container))] scroll-mt-20 pt-[clamp(2.25rem,5.5vw,4.75rem)] pb-18"
+        >
           {children}
         </main>
       </body>

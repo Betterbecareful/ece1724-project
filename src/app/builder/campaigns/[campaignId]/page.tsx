@@ -1,12 +1,24 @@
 import { notFound } from "next/navigation";
+import { Banknote } from "lucide-react";
 import { ActionLink } from "@/components/ui/action";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardTitle } from "@/components/ui/card";
 import { listCampaignApplications } from "@/features/recruitment/applications/queries";
 import {
   getManagedCampaign,
   listMyProducts,
 } from "@/features/recruitment/campaigns/queries";
+import { getCampaignPayments } from "@/features/payments/queries";
+import { accentProps } from "@/shared/accent";
 import { formatQuote } from "@/shared/currency";
 import { CampaignType } from "../../../_components/campaign-type";
+import { EmptyState } from "../../../_components/empty-state";
+import { AppIcon } from "../../../_components/home/app-icon";
+import { Listing } from "../../../_components/listing";
+import { PayPlanForm } from "../../../_components/payments/pay-forms";
+import { BudgetTable } from "../../../_components/payments/pay-summary";
+import { PayoutList } from "../../../_components/payments/payout-list";
+import { BackLink, PageHeading } from "../../../_components/page-heading";
 import { requireRecruitmentRole } from "../../../_components/recruitment/actor";
 import { DecisionForm } from "../../../_components/recruitment/application-forms";
 import {
@@ -33,45 +45,44 @@ export default async function ManageCampaignPage({
     "builder",
     managedCampaignPath(campaignId),
   );
-  const [campaign, products, applicants] = await Promise.all([
+  const [campaign, products, applicants, payments] = await Promise.all([
     getManagedCampaign(actor, campaignId),
     listMyProducts(actor),
     listCampaignApplications(actor, campaignId),
+    getCampaignPayments(actor, campaignId),
   ]);
-  if (!campaign || !applicants) notFound();
+  if (!campaign || !applicants || !payments) notFound();
+  const unit = campaign.type === "beta" ? "tester" : "creator";
 
   return (
-    <>
-      <ActionLink
-        variant="inline"
-        className="back-link"
-        href="/builder"
-        arrow="left"
+    <div {...accentProps(campaign.productId)}>
+      <BackLink href="/builder">Dashboard</BackLink>
+      <PageHeading
+        title={
+          <span className="inline-flex items-center gap-3">
+            <AppIcon
+              name={campaign.product}
+              seed={campaign.productId}
+              className="size-11 text-base"
+            />
+            {campaign.product}
+          </span>
+        }
       >
-        Dashboard
-      </ActionLink>
-      <div className="page-heading detail-heading">
-        <h1 className="[overflow-wrap:anywhere]">{campaign.product}</h1>
         <CampaignType type={campaign.type} />
         <CampaignStatusBadge status={campaign.status} />
-      </div>
-      <div className="detail-grid">
-        <section
-          className="panel detail-panel min-w-0"
-          aria-labelledby="campaign-editor"
-        >
-          <h2 id="campaign-editor">Campaign editor</h2>
+      </PageHeading>
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Card aria-labelledby="campaign-editor">
+          <CardTitle id="campaign-editor">Campaign editor</CardTitle>
           <CampaignEditor
             key={campaign.id}
             campaign={campaign}
             products={products}
           />
-        </section>
-        <section
-          className="panel detail-panel min-w-0"
-          aria-labelledby="campaign-publication"
-        >
-          <h2 id="campaign-publication">Publication</h2>
+        </Card>
+        <Card aria-labelledby="campaign-publication">
+          <CardTitle id="campaign-publication">Publication</CardTitle>
           <div className="mt-3 grid gap-3">
             <p>
               {campaign.remainingSlots} of {campaign.capacity} slots remaining
@@ -83,7 +94,7 @@ export default async function ManageCampaignPage({
             {campaign.status !== "draft" && (
               <ActionLink
                 variant="inline"
-                className="w-fit"
+                className="min-h-11 w-fit"
                 href={campaignPath(campaign.id)}
                 arrow="right"
               >
@@ -91,10 +102,53 @@ export default async function ManageCampaignPage({
               </ActionLink>
             )}
           </div>
-        </section>
+        </Card>
       </div>
+      <Card className="mt-4" aria-labelledby="campaign-pay">
+        <CardTitle id="campaign-pay">
+          <Banknote aria-hidden="true" className="size-5" />
+          Pay and budget
+        </CardTitle>
+        <div className="mt-3 max-w-2xl">
+          {payments.budget ? (
+            <BudgetTable budget={payments.budget} unit={unit} />
+          ) : (
+            <p className="text-muted-foreground">
+              No fixed pay. Applicants can send a quote, and an accepted quote
+              becomes that contributor&apos;s pay.
+            </p>
+          )}
+          {payments.editable ? (
+            <PayPlanForm
+              key={campaign.id}
+              campaignId={campaign.id}
+              plan={payments.plan}
+              slots={campaign.capacity}
+              unit={unit}
+            />
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">
+              {campaign.status === "closed"
+                ? "This campaign is closed, so its pay can no longer change."
+                : "Pay is fixed now that a contributor has been accepted."}
+            </p>
+          )}
+        </div>
+      </Card>
+      {payments.payouts.length > 0 && (
+        <section className="mt-8" aria-labelledby="campaign-payouts">
+          <h2 id="campaign-payouts" className="mb-3 text-lg">
+            Contributor payments
+          </h2>
+          <PayoutList
+            payouts={payments.payouts}
+            viewer="builder"
+            empty="No contributor payments yet."
+          />
+        </section>
+      )}
       <section
-        className="mt-8"
+        className="mt-8 scroll-mt-20"
         id="applicants"
         aria-labelledby="applicant-title"
       >
@@ -102,45 +156,54 @@ export default async function ManageCampaignPage({
           Applicants
         </h2>
         {applicants.length ? (
-          <ul className="listing">
+          <Listing>
             {applicants.map((applicant) => {
               const canReject =
                 campaign.status === "open" && applicant.status === "pending";
               return (
                 <li key={applicant.id} className="grid gap-3 p-5">
                   <div className="flex min-w-0 flex-wrap items-center gap-3">
-                    <h3 className="[overflow-wrap:anywhere]">
-                      {applicant.displayName}
-                    </h3>
+                    <h3 className="wrap-anywhere">{applicant.displayName}</h3>
                     <ApplicationStatusBadge status={applicant.status} />
                   </div>
                   {applicant.profile && (
-                    <div className="tag-list">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {[
                         ...new Set([
                           ...applicant.profile.platforms,
                           ...applicant.profile.interests,
                         ]),
                       ].map((label) => (
-                        <span
+                        <Badge
                           key={label}
-                          className="tag [overflow-wrap:anywhere]"
+                          variant="neutral"
+                          className="wrap-anywhere"
                         >
                           {label}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   )}
-                  <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                  <p className="whitespace-pre-wrap wrap-anywhere">
                     {applicant.pitch}
                   </p>
                   {applicant.quote && (
                     <p>Quote: {formatQuote(applicant.quote)}</p>
                   )}
+                  {applicant.profile && (
+                    <ActionLink
+                      variant="inline"
+                      className="min-h-11 w-fit"
+                      href={`/contributors/${applicant.profile.id}`}
+                      arrow="right"
+                    >
+                      View portfolio
+                    </ActionLink>
+                  )}
                   {applicant.collaborationId && (
                     <ActionLink
                       variant="inline"
-                      className="w-fit"
+                      className="min-h-11 w-fit"
                       href={collaborationPath(applicant.collaborationId)}
                       arrow="right"
                     >
@@ -156,11 +219,11 @@ export default async function ManageCampaignPage({
                 </li>
               );
             })}
-          </ul>
+          </Listing>
         ) : (
-          <p className="empty-state">No applications yet.</p>
+          <EmptyState title="No applications yet." />
         )}
       </section>
-    </>
+    </div>
   );
 }

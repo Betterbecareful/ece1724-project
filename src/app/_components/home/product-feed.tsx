@@ -1,13 +1,21 @@
+import { CircleAlert } from "lucide-react";
 import { ActionLink } from "@/components/ui/action";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import {
   listDiscoverableProducts,
   productFeedFilters,
 } from "@/features/recruitment/product-feed";
+import { EmptyState } from "../empty-state";
 import { FilterPanel } from "../filter-panel";
+import { Listing, ResultsBar, filterResults } from "../listing";
 import { Pagination, readFilters, type PageParams } from "../pagination";
 import { ResultCount } from "../result-count";
 import { ProductRow } from "./product-row";
-import styles from "./product-feed.module.css";
 
 function FilterSelect({
   name,
@@ -20,21 +28,22 @@ function FilterSelect({
   value?: string;
   options: string[];
 }) {
+  const id = "product-filter-" + name;
   return (
-    <label>
-      {label}
-      <select name={name} defaultValue={value ?? ""}>
-        <option value="">Any {name}</option>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <NativeSelect id={id} name={name} defaultValue={value ?? ""}>
+        <NativeSelectOption value="">Any {name}</NativeSelectOption>
         {value && !options.includes(value) && (
-          <option value={value}>{value}</option>
+          <NativeSelectOption value={value}>{value}</NativeSelectOption>
         )}
         {options.map((option) => (
-          <option key={option} value={option}>
+          <NativeSelectOption key={option} value={option}>
             {option}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-    </label>
+      </NativeSelect>
+    </Field>
   );
 }
 
@@ -53,8 +62,10 @@ export async function ProductFeed({
   const feed = await listDiscoverableProducts(filters);
 
   return (
-    <section className={styles.feed} aria-labelledby="product-feed-title">
-      <h2 id="product-feed-title">Products recruiting now</h2>
+    <section aria-labelledby="product-feed-title">
+      <h2 id="product-feed-title" className="mb-3.5">
+        Products recruiting now
+      </h2>
       <FilterPanel
         key={JSON.stringify([platform, category])}
         action="/"
@@ -75,7 +86,7 @@ export async function ProductFeed({
           options={feed.categories}
         />
       </FilterPanel>
-      <div className="results-heading">
+      <ResultsBar>
         <ResultCount
           query={JSON.stringify(filters)}
           count={feed.items.length}
@@ -85,28 +96,34 @@ export async function ProductFeed({
           plural="products"
         />
         {(platform || category || !parsed.success) && (
-          <ActionLink variant="inline" href="/">
+          <ActionLink variant="inline" className="min-h-11" href="/">
             Clear filters
           </ActionLink>
         )}
-      </div>
+      </ResultsBar>
       {!parsed.success && (
-        <p className={styles.filterError} role="alert">
-          These product filters are invalid. Showing all products.
-        </p>
+        <Alert variant="destructive" className="mb-3">
+          <CircleAlert aria-hidden="true" />
+          <AlertDescription>
+            These product filters are invalid. Showing all products.
+          </AlertDescription>
+        </Alert>
       )}
       {feed.items.length ? (
-        <ul className="listing" data-filter-results="">
+        <Listing className={filterResults}>
           {feed.items.map((product) => (
             <ProductRow product={product} key={product.id} />
           ))}
-        </ul>
+        </Listing>
       ) : (
-        <p className="empty-state" data-filter-results="">
-          {platform || category
-            ? "No products match these filters."
-            : "There are no products to show on this page."}
-        </p>
+        <EmptyState
+          className={filterResults}
+          title={
+            platform || category
+              ? "No products match these filters."
+              : "There are no products to show on this page."
+          }
+        />
       )}
       <Pagination
         path="/"

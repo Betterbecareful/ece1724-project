@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ActionLink } from "@/components/ui/action";
+import { Badge } from "@/components/ui/badge";
 import { getProfile } from "@/features/portfolios/queries";
 import styles from "./profile.module.css";
 
@@ -18,11 +19,11 @@ export default async function ContributorProfile({
       </ActionLink>
       <div className="page-heading detail-heading">
         <h1>{profile.displayName}</h1>
-        <div className="tag-list">
+        <div className="flex flex-wrap items-center gap-1.5">
           {profile.platforms.map((platform) => (
-            <span className="tag" key={platform}>
+            <Badge variant="neutral" key={platform}>
               {platform}
-            </span>
+            </Badge>
           ))}
         </div>
       </div>

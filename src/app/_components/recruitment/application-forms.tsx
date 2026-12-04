@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/action";
+import { Button } from "@/components/ui/button";
+import { FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { applyToCampaignAction, decideApplicationAction } from "./actions";
@@ -10,9 +11,12 @@ import { FormFeedback, FormField } from "./form-feedback";
 export function ApplicationForm({
   campaignId,
   enabled,
+  acceptsQuotes = true,
 }: {
   campaignId: string;
   enabled: boolean;
+  /** False for a fixed-pay campaign, which hides the quote fields. */
+  acceptsQuotes?: boolean;
 }) {
   const [pitch, setPitch] = useState("");
   const [amount, setAmount] = useState("");
@@ -26,7 +30,7 @@ export function ApplicationForm({
   return (
     <form action={action} aria-busy={pending}>
       {enabled && (
-        <fieldset className="form-column !mb-0" disabled={pending}>
+        <FieldSet className="mt-6 gap-4" disabled={pending}>
           <FormField name="pitch" label="Pitch" state={state}>
             {(attributes) => (
               <Textarea
@@ -39,49 +43,55 @@ export function ApplicationForm({
               />
             )}
           </FormField>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField
-              name="quote.amountMinor"
-              label="Quote in minor units (optional)"
-              state={state}
-            >
-              {(attributes) => (
-                <Input
-                  {...attributes}
-                  name="amountMinor"
-                  type="number"
-                  min={0}
-                  step={1}
-                  placeholder="e.g. 7500 for $75"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                />
-              )}
-            </FormField>
-            <FormField
-              name="quote.currency"
-              label="Currency code (for quotes)"
-              state={state}
-            >
-              {(attributes) => (
-                <Input
-                  {...attributes}
-                  name="currency"
-                  maxLength={3}
-                  placeholder="e.g. CAD"
-                  value={currency}
-                  onChange={(event) => setCurrency(event.target.value)}
-                />
-              )}
-            </FormField>
-          </div>
+          {acceptsQuotes && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                name="quote.amountMinor"
+                label="Quote in minor units (optional)"
+                state={state}
+              >
+                {(attributes) => (
+                  <Input
+                    {...attributes}
+                    name="amountMinor"
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="e.g. 7500 for $75"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                  />
+                )}
+              </FormField>
+              <FormField
+                name="quote.currency"
+                label="Currency code (for quotes)"
+                state={state}
+              >
+                {(attributes) => (
+                  <Input
+                    {...attributes}
+                    name="currency"
+                    maxLength={3}
+                    placeholder="e.g. CAD"
+                    value={currency}
+                    onChange={(event) => setCurrency(event.target.value)}
+                  />
+                )}
+              </FormField>
+            </div>
+          )}
           <FormFeedback state={state} />
-          <Button type="submit">
+          <Button type="submit" className="w-full">
             {pending ? "Submitting…" : "Submit application"}
           </Button>
-        </fieldset>
+        </FieldSet>
       )}
-      {!enabled && <FormFeedback state={state} includeFieldErrors />}
+      {!enabled && (
+        <div className="mt-4">
+          <FormFeedback state={state} includeFieldErrors />
+        </div>
+      )}
     </form>
   );
 }
@@ -125,7 +135,11 @@ export function DecisionForm({
           </Button>
         </div>
       )}
-      {pending && <p role="status">Saving decision…</p>}
+      {pending && (
+        <p role="status" className="text-sm text-muted-foreground">
+          Saving decision…
+        </p>
+      )}
       <FormFeedback state={state} />
     </form>
   );

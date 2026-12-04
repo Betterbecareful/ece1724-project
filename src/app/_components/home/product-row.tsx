@@ -1,6 +1,17 @@
 import { ActionLink } from "@/components/ui/action";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import type { DiscoverableProduct } from "@/features/recruitment/product-feed";
-import styles from "./product-row.module.css";
+import { accentProps } from "@/shared/accent";
+import { cn } from "@/shared/classnames";
+import { listingRow } from "../listing";
+import { AppIcon } from "./app-icon";
 
 const actions = {
   beta: "Beta campaigns",
@@ -12,50 +23,56 @@ const actions = {
  * @returns A product row whose action links apply both the product and campaign-type filters.
  */
 export function ProductRow({ product }: { product: DiscoverableProduct }) {
-  const words = product.name.trim().split(/\s+/);
-  const initials =
-    words.length > 1
-      ? words
-          .slice(0, 2)
-          .map((word) => Array.from(word)[0] ?? "")
-          .join("")
-      : Array.from(words[0]).slice(0, 2).join("");
-
   return (
-    <li className={styles.row}>
-      <span className={styles.monogram} aria-hidden="true">
-        {initials}
-      </span>
-      <div className={styles.summary}>
-        <h3>{product.name}</h3>
-        {product.description && <p>{product.description}</p>}
-        <ul className="tag-list" aria-label="Platforms and categories">
-          {[...new Set([...product.platforms, ...product.categories])].map(
-            (tag) => (
-              <li className="tag" key={tag}>
-                {tag}
-              </li>
-            ),
+    <li
+      {...accentProps(product.id)}
+      className="border-l-[3px] border-l-transparent bg-card transition-colors duration-[180ms] focus-within:border-l-primary hover:border-l-primary motion-reduce:transition-none">
+      <Item className={cn(listingRow, "items-start gap-3 md:gap-4")}>
+        <ItemMedia>
+          <AppIcon
+            name={product.name}
+            seed={product.id}
+            className="size-11 text-base md:size-14 md:text-[1.18rem]"
+          />
+        </ItemMedia>
+        <ItemContent className="min-w-0 gap-1.5 max-md:self-center">
+          <ItemTitle>
+            <h3 className="wrap-anywhere">{product.name}</h3>
+          </ItemTitle>
+          {product.description && (
+            <ItemDescription className="text-base wrap-anywhere">
+              {product.description}
+            </ItemDescription>
           )}
-        </ul>
-      </div>
-      <div className={styles.actions}>
-        {product.opportunities.map((type) => (
-          <ActionLink
-            key={type}
-            className={styles.action}
-            variant="outline"
-            arrow="right"
-            href={{
-              pathname: "/campaigns",
-              query: { type, product: product.id },
-            }}
+          <ul
+            className="flex flex-wrap items-center gap-x-2 text-[0.86rem] font-medium text-muted-foreground [&>li+li]:before:mr-2 [&>li+li]:before:text-[#a5aaa2] [&>li+li]:before:content-['·']"
+            aria-label="Platforms and categories"
           >
-            {actions[type]}
-            <span className="sr-only"> for {product.name}</span>
-          </ActionLink>
-        ))}
-      </div>
+            {[...new Set([...product.platforms, ...product.categories])].map(
+              (tag) => (
+                <li key={tag}>{tag}</li>
+              ),
+            )}
+          </ul>
+        </ItemContent>
+        <ItemActions className="flex-col items-stretch max-md:basis-full">
+          {product.opportunities.map((type) => (
+            <ActionLink
+              key={type}
+              className="justify-between text-[0.86rem]"
+              variant="outline"
+              arrow="right"
+              href={{
+                pathname: "/campaigns",
+                query: { type, product: product.id },
+              }}
+            >
+              {actions[type]}
+              <span className="sr-only"> for {product.name}</span>
+            </ActionLink>
+          ))}
+        </ItemActions>
+      </Item>
     </li>
   );
 }

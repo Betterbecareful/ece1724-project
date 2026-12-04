@@ -10,6 +10,7 @@ import type {
 
 type BuilderCampaign = {
   id: string;
+  productId: string;
   product: string;
   type: CampaignType;
   status: CampaignStatus;
@@ -22,6 +23,7 @@ type BuilderCampaign = {
 type ContributorApplication = {
   id: string;
   campaignId: string;
+  productId: string;
   product: string;
   type: CampaignType;
   status: ApplicationStatus;
@@ -38,7 +40,7 @@ export async function getBuilderDashboard(actor: Actor) {
   const [products, campaigns] = await Promise.all([
     listMyProducts(actor),
     getPool().query<BuilderCampaign>(
-      `SELECT c.id, p.name AS product, c.type, c.status, c.capacity,
+      `SELECT c.id, c.product_id AS "productId", p.name AS product, c.type, c.status, c.capacity,
               c.application_deadline AS deadline, ${remainingSlotsSql} AS "remainingSlots",
               (SELECT count(*)::int FROM applications a
                WHERE a.campaign_id = c.id AND a.status = 'pending') AS "pendingCount"
@@ -60,7 +62,7 @@ export async function getBuilderDashboard(actor: Actor) {
 export async function getContributorDashboard(actor: Actor) {
   if (actor.role !== "contributor") return null;
   const { rows } = await getPool().query<ContributorApplication>(
-    `SELECT a.id, c.id AS "campaignId", p.name AS product, c.type, a.status,
+    `SELECT a.id, c.id AS "campaignId", c.product_id AS "productId", p.name AS product, c.type, a.status,
             w.id AS "collaborationId"
      FROM applications a JOIN campaigns c ON c.id = a.campaign_id
      JOIN products p ON p.id = c.product_id

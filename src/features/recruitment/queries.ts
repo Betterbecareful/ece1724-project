@@ -18,6 +18,7 @@ export const campaignFilters = z.object({
 });
 export type CampaignSummary = {
   id: string;
+  productId: string;
   product: string;
   brief: string;
   type: CampaignType;
@@ -25,11 +26,13 @@ export type CampaignSummary = {
   category: string;
   remainingSlots: number;
   deadline: Date;
+  /** Fixed pay for one accepted contributor, or null when the campaign is unpaid or takes quotes. */
+  pay: { amountMinor: number; currency: string } | null;
 };
 
 /**
  * @param filters - Optional campaign type, product ID, platform, category, and one-based page.
- * @returns Up to 20 open campaigns with their remaining capacity, plus whether another page exists.
+ * @returns Up to 20 open campaigns with their remaining capacity and fixed pay, plus whether another page exists.
  * @throws ZodError for invalid filters, or a database error if the query fails.
  */
 export async function listCampaigns(filters: z.input<typeof campaignFilters>) {
@@ -37,9 +40,12 @@ export async function listCampaigns(filters: z.input<typeof campaignFilters>) {
     campaignFilters.parse(filters);
   const { rows } = await getPool().query<CampaignSummary>(
     `
-    SELECT c.id, p.name AS product, c.type, c.brief, c.platform, c.category,
+    SELECT c.id, c.product_id AS "productId", p.name AS product, c.type, c.brief, c.platform, c.category,
            c.application_deadline AS deadline,
-           ${remainingSlotsSql} AS "remainingSlots"
+           ${remainingSlotsSql} AS "remainingSlots",
+           (SELECT jsonb_build_object('amountMinor', sum(i.amount_minor), 'currency', c.pay_currency)
+            FROM campaign_pay_items i WHERE i.campaign_id = c.id
+            HAVING count(*) > 0) AS pay
     FROM campaigns c JOIN products p ON p.id = c.product_id
     WHERE c.status = 'open' AND ($1::text IS NULL OR c.type = $1)
       AND ($2::text IS NULL OR c.platform = $2) AND ($3::text IS NULL OR c.category = $3)

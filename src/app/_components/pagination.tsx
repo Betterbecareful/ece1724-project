@@ -1,4 +1,11 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Pagination as PaginationNav,
+  PaginationContent,
+  PaginationItem,
+} from "@/components/ui/pagination";
 
 export function Pagination({
   path,
@@ -20,11 +27,38 @@ export function Pagination({
     return path + "?" + params;
   }
   return (
-    <nav className="pagination" aria-label="Pagination">
-      {page > 1 && <Link href={href(page - 1)}>Previous</Link>}
-      <span>Page {page}</span>
-      {hasNext && <Link href={href(page + 1)}>Next</Link>}
-    </nav>
+    <PaginationNav aria-label="Pagination" className="mt-5 justify-start">
+      <PaginationContent className="gap-2">
+        {page > 1 && (
+          <PaginationItem>
+            <Button asChild variant="outline">
+              <Link href={href(page - 1)} rel="prev">
+                <ChevronLeft aria-hidden="true" />
+                Previous
+              </Link>
+            </Button>
+          </PaginationItem>
+        )}
+        <PaginationItem>
+          <span
+            aria-current="page"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-medium"
+          >
+            Page {page}
+          </span>
+        </PaginationItem>
+        {hasNext && (
+          <PaginationItem>
+            <Button asChild variant="outline">
+              <Link href={href(page + 1)} rel="next">
+                Next
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </PaginationItem>
+        )}
+      </PaginationContent>
+    </PaginationNav>
   );
 }
 

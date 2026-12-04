@@ -1,39 +1,567 @@
 {
   "asOf": "2026-11-23T12:00:00Z",
   "actors": [
-    { "userId": "builder-1", "role": "builder" },
-    { "userId": "builder-2", "role": "builder" },
-    { "userId": "creator-1", "role": "contributor" },
-    { "userId": "tester-2", "role": "contributor" }
+    {
+      "userId": "builder-1",
+      "role": "builder",
+      "name": "Maya Chen"
+    },
+    {
+      "userId": "builder-2",
+      "role": "builder",
+      "name": "Diego Alvarez"
+    },
+    {
+      "userId": "creator-1",
+      "role": "contributor",
+      "name": "Alex Kim"
+    },
+    {
+      "userId": "tester-2",
+      "role": "contributor",
+      "name": "Sam Patel"
+    },
+    {
+      "userId": "creator-3",
+      "role": "contributor",
+      "name": "Jordan Lee"
+    },
+    {
+      "userId": "tester-4",
+      "role": "contributor",
+      "name": "Priya Shah"
+    },
+    {
+      "userId": "tester-5",
+      "role": "contributor",
+      "name": "Morgan Brooks"
+    }
   ],
   "profiles": [
-    { "id": "profile-1", "contributorId": "creator-1", "displayName": "Alex", "interests": ["Productivity"], "platforms": ["iOS"] },
-    { "id": "profile-2", "contributorId": "tester-2", "displayName": "Sam", "interests": ["Design"], "platforms": ["iOS"] }
+    {
+      "id": "profile-1",
+      "contributorId": "creator-1",
+      "displayName": "Alex Kim",
+      "interests": [
+        "Productivity",
+        "Finance"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "bio": "I test productivity and money apps on an iPhone 15 and post 60-second walkthroughs for about 18k followers. My reports list the device, the steps, and what I expected to happen.",
+      "links": [
+        {
+          "label": "Walkthrough reels",
+          "url": "https://alexkim.example/reels"
+        },
+        {
+          "label": "Sample beta report",
+          "url": "https://alexkim.example/reports/notes-sync"
+        }
+      ]
+    },
+    {
+      "id": "profile-2",
+      "contributorId": "tester-2",
+      "displayName": "Sam Patel",
+      "interests": [
+        "Design"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "bio": "Product designer who tests creative tools on iPad and iPhone.",
+      "links": []
+    },
+    {
+      "id": "profile-3",
+      "contributorId": "creator-3",
+      "displayName": "Jordan Lee",
+      "interests": [
+        "Design",
+        "Productivity"
+      ],
+      "platforms": [
+        "Web",
+        "iOS"
+      ],
+      "bio": "I cut short design-tool reels: one feature, one real project, under 45 seconds.",
+      "links": [
+        {
+          "label": "Design reels",
+          "url": "https://jordanlee.example/reels"
+        }
+      ]
+    },
+    {
+      "id": "profile-4",
+      "contributorId": "tester-4",
+      "displayName": "Priya Shah",
+      "interests": [
+        "Finance",
+        "Design"
+      ],
+      "platforms": [
+        "iOS",
+        "Web"
+      ],
+      "bio": "Freelance bookkeeper. I file expenses every week, so I notice when a total or a date is off.",
+      "links": []
+    },
+    {
+      "id": "profile-5",
+      "contributorId": "tester-5",
+      "displayName": "Morgan Brooks",
+      "interests": [
+        "Outdoors",
+        "Finance"
+      ],
+      "platforms": [
+        "Android",
+        "iOS"
+      ],
+      "bio": "Weekend hiker with a Pixel 8 and a spare Android phone for offline tests.",
+      "links": []
+    }
   ],
   "products": [
-    { "id": "product-1", "builderId": "builder-1", "name": "Notebook", "description": "A note-taking app" },
-    { "id": "product-2", "builderId": "builder-2", "name": "Palette Bench", "description": "Build color palettes from photos and check contrast before exporting." },
-    { "id": "product-3", "builderId": "builder-2", "name": "Trail Cache", "description": "Save hiking routes and trail notes for weekends with no signal." },
-    { "id": "product-4", "builderId": "builder-1", "name": "Receipt Relay", "description": "Turn everyday receipts into organized expense reports." }
+    {
+      "id": "product-1",
+      "builderId": "builder-1",
+      "name": "Notebook",
+      "description": "Capture notes with no signal and turn them into shareable checklists."
+    },
+    {
+      "id": "product-2",
+      "builderId": "builder-2",
+      "name": "Palette Bench",
+      "description": "Build color palettes from photos and check contrast before exporting."
+    },
+    {
+      "id": "product-3",
+      "builderId": "builder-2",
+      "name": "Trail Cache",
+      "description": "Save hiking routes and trail notes for weekends with no signal."
+    },
+    {
+      "id": "product-4",
+      "builderId": "builder-1",
+      "name": "Receipt Relay",
+      "description": "Turn everyday receipts into organized expense reports."
+    }
   ],
   "campaigns": [
-    { "id": "ugc-1", "productId": "product-1", "type": "ugc", "platform": "iOS", "category": "Productivity", "brief": "Make a walkthrough.", "status": "open", "capacity": 1, "applicationDeadline": "2026-11-30T17:00:00Z" },
-    { "id": "beta-1", "productId": "product-1", "type": "beta", "platform": "iOS", "category": "Productivity", "brief": "Test adding a note.", "status": "open", "capacity": 2, "applicationDeadline": "2026-11-30T17:00:00Z" },
-    { "id": "ugc-2", "productId": "product-2", "type": "ugc", "platform": "Web", "category": "Design", "brief": "Film a short walkthrough from photo import to palette export.", "status": "open", "capacity": 1, "applicationDeadline": "2026-11-30T17:00:00Z" },
-    { "id": "beta-2", "productId": "product-3", "type": "beta", "platform": "Android", "category": "Outdoors", "brief": "Save a route and check that it opens in airplane mode.", "status": "open", "capacity": 4, "applicationDeadline": "2026-11-30T17:00:00Z" },
-    { "id": "beta-3", "productId": "product-4", "type": "beta", "platform": "iOS", "category": "Finance", "brief": "Scan two sample receipts and export an expense report.", "status": "open", "capacity": 3, "applicationDeadline": "2026-11-30T17:00:00Z" }
+    {
+      "id": "ugc-1",
+      "productId": "product-1",
+      "type": "ugc",
+      "platform": "iOS",
+      "category": "Productivity",
+      "brief": "Film a 60-second walkthrough: write a note in airplane mode, turn it into a checklist, and share it. Post it as a Reel or TikTok and submit the link.",
+      "status": "open",
+      "capacity": 1,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "payCurrency": "CAD",
+      "payItems": [
+        {
+          "label": "Walkthrough video (60 s)",
+          "amountMinor": 9000
+        },
+        {
+          "label": "Raw footage for ads",
+          "amountMinor": 3000
+        }
+      ]
+    },
+    {
+      "id": "beta-1",
+      "productId": "product-1",
+      "type": "beta",
+      "platform": "iOS",
+      "category": "Productivity",
+      "brief": "Write three notes in airplane mode, reconnect, and check that all three sync. Report any note that is lost or duplicated.",
+      "status": "open",
+      "capacity": 2,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "payCurrency": "CAD",
+      "payItems": [
+        {
+          "label": "Offline sync test",
+          "amountMinor": 2000
+        },
+        {
+          "label": "Written report",
+          "amountMinor": 1000
+        }
+      ]
+    },
+    {
+      "id": "ugc-2",
+      "productId": "product-2",
+      "type": "ugc",
+      "platform": "Web",
+      "category": "Design",
+      "brief": "Film a short walkthrough from photo import to palette export.",
+      "status": "open",
+      "capacity": 1,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "compensationTerms": "Quote your price. Pay is set when you're accepted."
+    },
+    {
+      "id": "beta-2",
+      "productId": "product-3",
+      "type": "beta",
+      "platform": "Android",
+      "category": "Outdoors",
+      "brief": "Save a route and check that it opens in airplane mode.",
+      "status": "open",
+      "capacity": 4,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "payCurrency": "CAD",
+      "payItems": [
+        {
+          "label": "Offline route test",
+          "amountMinor": 2500
+        }
+      ]
+    },
+    {
+      "id": "beta-3",
+      "productId": "product-4",
+      "type": "beta",
+      "platform": "iOS",
+      "category": "Finance",
+      "brief": "Scan two of your own receipts, one crisp and one faded. Export the expense report as CSV and check each total. Attach a photo of any receipt that does not scan.",
+      "status": "open",
+      "capacity": 3,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "payCurrency": "CAD",
+      "payItems": [
+        {
+          "label": "Scan two receipts",
+          "amountMinor": 1500
+        },
+        {
+          "label": "Export and check the CSV",
+          "amountMinor": 1500
+        },
+        {
+          "label": "Bug report write-up",
+          "amountMinor": 1000
+        }
+      ]
+    },
+    {
+      "id": "beta-4",
+      "productId": "product-3",
+      "type": "beta",
+      "platform": "Android",
+      "category": "Outdoors",
+      "brief": "Record a route offline for a full day, reconnect, and report any sync errors.",
+      "status": "open",
+      "capacity": 1,
+      "applicationDeadline": "2026-11-30T17:00:00Z",
+      "payCurrency": "CAD",
+      "payItems": [
+        {
+          "label": "Day-long offline test",
+          "amountMinor": 4000
+        },
+        {
+          "label": "Sync error report",
+          "amountMinor": 1500
+        }
+      ]
+    }
   ],
   "applications": [
-    { "id": "app-1", "campaignId": "ugc-1", "contributorId": "creator-1", "pitch": "I can film the walkthrough.", "status": "pending" },
-    { "id": "app-2", "campaignId": "ugc-1", "contributorId": "tester-2", "pitch": "I can demo the editor.", "status": "pending" },
-    { "id": "app-3", "campaignId": "beta-1", "contributorId": "creator-1", "pitch": "I can test the editor.", "status": "accepted" }
+    {
+      "id": "app-1",
+      "campaignId": "ugc-1",
+      "contributorId": "creator-1",
+      "pitch": "I post productivity setups as Reels every week. I can film the offline-to-checklist flow on an iPhone 15.",
+      "status": "pending"
+    },
+    {
+      "id": "app-2",
+      "campaignId": "ugc-1",
+      "contributorId": "tester-2",
+      "pitch": "I can demo the editor with a real meeting agenda.",
+      "status": "pending"
+    },
+    {
+      "id": "app-3",
+      "campaignId": "beta-1",
+      "contributorId": "creator-1",
+      "pitch": "I take notes on the subway every day with no signal, so offline sync is my daily use case.",
+      "status": "accepted"
+    },
+    {
+      "id": "app-4",
+      "campaignId": "beta-3",
+      "contributorId": "creator-1",
+      "pitch": "I expense client lunches every week and keep faded thermal receipts to test with. iPhone 15, iOS 18.",
+      "status": "pending"
+    },
+    {
+      "id": "app-5",
+      "campaignId": "beta-3",
+      "contributorId": "tester-2",
+      "pitch": "I can report on how the scanner handles crumpled and faded receipts.",
+      "status": "pending"
+    },
+    {
+      "id": "app-6",
+      "campaignId": "beta-3",
+      "contributorId": "tester-5",
+      "pitch": "I can test the export with a foreign-currency receipt from a hiking trip.",
+      "status": "pending"
+    },
+    {
+      "id": "app-7",
+      "campaignId": "beta-3",
+      "contributorId": "tester-4",
+      "pitch": "I file expenses weekly and can check every exported total against the paper receipt.",
+      "status": "accepted"
+    },
+    {
+      "id": "app-8",
+      "campaignId": "beta-3",
+      "contributorId": "creator-3",
+      "pitch": "I can test the export on an iPad as well as a phone.",
+      "status": "accepted"
+    },
+    {
+      "id": "app-9",
+      "campaignId": "ugc-2",
+      "contributorId": "creator-1",
+      "pitch": "I can screen-record the import-to-export flow with a voiceover.",
+      "status": "pending",
+      "quote": {
+        "amountMinor": 9000,
+        "currency": "CAD"
+      }
+    },
+    {
+      "id": "app-10",
+      "campaignId": "ugc-2",
+      "contributorId": "creator-3",
+      "pitch": "I make short design-tool reels and can cut a 30-second version for Shorts.",
+      "status": "pending",
+      "quote": {
+        "amountMinor": 12000,
+        "currency": "CAD"
+      }
+    },
+    {
+      "id": "app-11",
+      "campaignId": "ugc-2",
+      "contributorId": "tester-4",
+      "pitch": "I can show the contrast checker on a real brand palette.",
+      "status": "pending",
+      "quote": {
+        "amountMinor": 8000,
+        "currency": "CAD"
+      }
+    },
+    {
+      "id": "app-12",
+      "campaignId": "beta-4",
+      "contributorId": "tester-5",
+      "pitch": "I hike most weekends and can test sync after a full day offline.",
+      "status": "accepted"
+    },
+    {
+      "id": "app-13",
+      "campaignId": "beta-4",
+      "contributorId": "creator-1",
+      "pitch": "I can test the offline route on a second Android phone.",
+      "status": "pending"
+    },
+    {
+      "id": "app-14",
+      "campaignId": "beta-2",
+      "contributorId": "tester-5",
+      "pitch": "I can check saved routes in airplane mode on a Pixel 8.",
+      "status": "pending"
+    }
   ],
   "collaborations": [
-    { "id": "work-1", "applicationId": "app-3", "builderId": "builder-1", "contributorId": "creator-1", "status": "awaiting_submission", "agreedTerms": { "type": "beta", "brief": "Test adding a note.", "compensationTerms": null, "acceptedQuote": null } }
+    {
+      "id": "work-1",
+      "applicationId": "app-3",
+      "builderId": "builder-1",
+      "contributorId": "creator-1",
+      "status": "awaiting_submission",
+      "agreedTerms": {
+        "type": "beta",
+        "brief": "Write three notes in airplane mode, reconnect, and check that all three sync. Report any note that is lost or duplicated.",
+        "compensationTerms": null,
+        "acceptedQuote": null
+      }
+    },
+    {
+      "id": "work-2",
+      "applicationId": "app-7",
+      "builderId": "builder-1",
+      "contributorId": "tester-4",
+      "status": "approved",
+      "paidReference": "e-Transfer 4821",
+      "agreedTerms": {
+        "type": "beta",
+        "brief": "Scan two of your own receipts, one crisp and one faded. Export the expense report as CSV and check each total. Attach a photo of any receipt that does not scan.",
+        "compensationTerms": null,
+        "acceptedQuote": null
+      }
+    },
+    {
+      "id": "work-3",
+      "applicationId": "app-8",
+      "builderId": "builder-1",
+      "contributorId": "creator-3",
+      "status": "approved",
+      "agreedTerms": {
+        "type": "beta",
+        "brief": "Scan two of your own receipts, one crisp and one faded. Export the expense report as CSV and check each total. Attach a photo of any receipt that does not scan.",
+        "compensationTerms": null,
+        "acceptedQuote": null
+      }
+    },
+    {
+      "id": "work-4",
+      "applicationId": "app-12",
+      "builderId": "builder-2",
+      "contributorId": "tester-5",
+      "status": "awaiting_submission",
+      "agreedTerms": {
+        "type": "beta",
+        "brief": "Record a route offline for a full day, reconnect, and report any sync errors.",
+        "compensationTerms": null,
+        "acceptedQuote": null
+      }
+    }
   ],
   "assets": [
-    { "assetId": "image-1", "ownerId": "creator-1", "context": "collaboration", "collaborationId": "work-1", "state": "ready", "mediaType": "image/png", "width": 320, "height": 240, "submissionId": null }
+    {
+      "assetId": "image-1",
+      "ownerId": "creator-1",
+      "context": "collaboration",
+      "collaborationId": "work-1",
+      "profileId": null,
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 320,
+      "height": 240,
+      "submissionId": null,
+      "title": "Sync check",
+      "caption": "Notebook · draft",
+      "color": "#17594a"
+    },
+    {
+      "assetId": "portfolio-alex-1",
+      "ownerId": "creator-1",
+      "context": "profile",
+      "collaborationId": null,
+      "profileId": "profile-1",
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 960,
+      "height": 720,
+      "submissionId": null,
+      "title": "Inbox zero in 60 s",
+      "caption": "Reel · 0:58",
+      "color": "#17594a"
+    },
+    {
+      "assetId": "portfolio-alex-2",
+      "ownerId": "creator-1",
+      "context": "profile",
+      "collaborationId": null,
+      "profileId": "profile-1",
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 960,
+      "height": 720,
+      "submissionId": null,
+      "title": "Budget app showdown",
+      "caption": "Reel · 1:12",
+      "color": "#b4532a"
+    },
+    {
+      "assetId": "portfolio-alex-3",
+      "ownerId": "creator-1",
+      "context": "profile",
+      "collaborationId": null,
+      "profileId": "profile-1",
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 960,
+      "height": 720,
+      "submissionId": null,
+      "title": "Offline notes, tested",
+      "caption": "Beta report · 6 issues",
+      "color": "#3c4a8f"
+    },
+    {
+      "assetId": "portfolio-jordan-1",
+      "ownerId": "creator-3",
+      "context": "profile",
+      "collaborationId": null,
+      "profileId": "profile-3",
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 960,
+      "height": 720,
+      "submissionId": null,
+      "title": "Palettes from a photo",
+      "caption": "Short · 0:41",
+      "color": "#7a3d8c"
+    },
+    {
+      "assetId": "portfolio-jordan-2",
+      "ownerId": "creator-3",
+      "context": "profile",
+      "collaborationId": null,
+      "profileId": "profile-3",
+      "state": "ready",
+      "mediaType": "image/png",
+      "width": 960,
+      "height": 720,
+      "submissionId": null,
+      "title": "Contrast in 30 s",
+      "caption": "Short · 0:30",
+      "color": "#1f6f8b"
+    }
   ],
-  "submissions": [],
-  "reviews": []
+  "submissions": [
+    {
+      "id": "submission-1",
+      "collaborationId": "work-2",
+      "version": 1,
+      "submittedBy": "tester-4",
+      "report": "Both receipts scanned cleanly. The CSV opened in Numbers, and every total matched the paper receipt."
+    },
+    {
+      "id": "submission-2",
+      "collaborationId": "work-3",
+      "version": 1,
+      "submittedBy": "creator-3",
+      "report": "Tested on iPad and iPhone. The export works on both; the share sheet is cut off on iPad in landscape."
+    }
+  ],
+  "reviews": [
+    {
+      "id": "review-1",
+      "submissionId": "submission-1",
+      "reviewerId": "builder-1",
+      "decision": "approve"
+    },
+    {
+      "id": "review-2",
+      "submissionId": "submission-2",
+      "reviewerId": "builder-1",
+      "decision": "approve"
+    }
+  ]
 }

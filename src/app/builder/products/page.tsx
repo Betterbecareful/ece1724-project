@@ -1,5 +1,7 @@
 import { ActionLink } from "@/components/ui/action";
+import { Card, CardTitle } from "@/components/ui/card";
 import { listMyProducts } from "@/features/recruitment/campaigns/queries";
+import { BackLink, PageHeading } from "../../_components/page-heading";
 import { requireRecruitmentRole } from "../../_components/recruitment/actor";
 import { ProductForm } from "../../_components/recruitment/editor-forms";
 
@@ -8,44 +10,26 @@ export default async function ProductsPage() {
   const products = await listMyProducts(actor);
   return (
     <>
-      <ActionLink
-        variant="inline"
-        className="back-link"
-        href="/builder"
-        arrow="left"
-      >
-        Dashboard
-      </ActionLink>
-      <div className="page-heading detail-heading">
-        <h1>Your products</h1>
+      <BackLink href="/builder">Dashboard</BackLink>
+      <PageHeading title="Your products">
         {products.length > 0 && (
           <ActionLink variant="outline" href="/builder/campaigns/new">
             New campaign
           </ActionLink>
         )}
-      </div>
+      </PageHeading>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section
-          className="panel detail-panel min-w-0 self-start"
-          aria-labelledby="new-product"
-        >
-          <h2 id="new-product">Add a product</h2>
+        <Card className="self-start" aria-labelledby="new-product">
+          <CardTitle id="new-product">Add a product</CardTitle>
           <ProductForm />
-        </section>
+        </Card>
         {products.map((product) => (
-          <section
-            className="panel detail-panel min-w-0"
-            key={product.id}
-            aria-labelledby={`product-${product.id}`}
-          >
-            <h2
-              className="[overflow-wrap:anywhere]"
-              id={`product-${product.id}`}
-            >
+          <Card key={product.id} aria-labelledby={`product-${product.id}`}>
+            <CardTitle className="wrap-anywhere" id={`product-${product.id}`}>
               {product.name}
-            </h2>
+            </CardTitle>
             <ProductForm product={product} />
-          </section>
+          </Card>
         ))}
       </div>
     </>

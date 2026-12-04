@@ -114,18 +114,69 @@ export class LocalDiskStore implements ObjectStore {
   }
 }
 
-/** DigitalOcean Spaces store, using the S3-compatible API. */
+export type SpacesConfig = {
+  bucket: string;
+  endpoint: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+};
+
+/**
+ * Read the DigitalOcean Spaces settings from the environment.
+ * @param env - Environment to read; defaults to `process.env`.
+ * @returns The settings, or null when `SPACES_BUCKET` is empty and the local store applies.
+ * @throws If `SPACES_BUCKET` is set but the access key, secret, or endpoint is missing. The message names the variables, never their values.
+ */
+export function readSpacesConfig(
+  env: Record<string, string | undefined> = process.env,
+): SpacesConfig | null {
+  const bucket = env.SPACES_BUCKET?.trim();
+  if (!bucket) return null;
+  const region = env.SPACES_REGION?.trim() || undefined;
+  const rawEndpoint =
+    env.SPACES_ENDPOINT?.trim() ||
+    (region ? `https://${region}.digitaloceanspaces.com` : "");
+  const missing = [
+    !env.SPACES_KEY?.trim() && "SPACES_KEY",
+    !env.SPACES_SECRET?.trim() && "SPACES_SECRET",
+    !rawEndpoint && "SPACES_ENDPOINT or SPACES_REGION",
+  ].filter(Boolean);
+  if (missing.length)
+    throw new Error(`SPACES_BUCKET is set, so Spaces also needs ${missing.join(", ")}.`);
+  const endpoint = new URL(
+    /^https?:\/\//.test(rawEndpoint) ? rawEndpoint : `https://${rawEndpoint}`,
+  );
+  // The console's "Origin Endpoint" includes the bucket; the client adds it itself.
+  if (endpoint.hostname.startsWith(`${bucket}.`))
+    endpoint.hostname = endpoint.hostname.slice(bucket.length + 1);
+  return {
+    bucket,
+    endpoint: endpoint.origin,
+    region: region ?? endpoint.hostname.split(".")[0],
+    accessKeyId: env.SPACES_KEY!.trim(),
+    secretAccessKey: env.SPACES_SECRET!.trim(),
+  };
+}
+
+/** DigitalOcean Spaces store, using the S3-compatible API. Objects stay private and are read through signed URLs. */
 export class SpacesStore implements ObjectStore {
   private client: S3Client;
-  constructor(private bucket: string) {
+  private bucket: string;
+  constructor(config: SpacesConfig) {
+    this.bucket = config.bucket;
     this.client = new S3Client({
-      endpoint: process.env.SPACES_ENDPOINT,
-      region: process.env.SPACES_REGION ?? "us-east-1",
+      endpoint: config.endpoint,
+      region: config.region,
       forcePathStyle: false,
       credentials: {
-        accessKeyId: process.env.SPACES_KEY ?? "",
-        secretAccessKey: process.env.SPACES_SECRET ?? "",
+        accessKeyId: config.accessKeyId,
+        secretAccessKey: config.secretAccessKey,
       },
+      // The SDK's default CRC32 upload headers and x-amz-checksum-mode on signed
+      // GET URLs are AWS extensions; send checksums only where S3 requires them.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
     });
   }
   async put(key: string, body: Buffer, contentType: string) {
@@ -159,11 +210,13 @@ const cache = globalThis as typeof globalThis & {
 
 /**
  * @returns Spaces when SPACES_BUCKET is set, otherwise the local development store.
+ * @throws If SPACES_BUCKET is set without the rest of the Spaces settings.
  */
 export function getObjectStore(): ObjectStore {
-  const bucket = process.env.SPACES_BUCKET;
-  return (cache.launchBridgeStore ??= bucket
-    ? new SpacesStore(bucket)
+  if (cache.launchBridgeStore) return cache.launchBridgeStore;
+  const spaces = readSpacesConfig();
+  return (cache.launchBridgeStore = spaces
+    ? new SpacesStore(spaces)
     : new LocalDiskStore());
 }
 

@@ -4,6 +4,8 @@ import type {
 } from "@/features/delivery/queries";
 import { WorkspaceRow } from "../../workspace/workspace-row";
 import { DeliveryQueue } from "../delivery-queue";
+import { EmptyState } from "../empty-state";
+import { Listing } from "../listing";
 import { LiveUpdates } from "../live-updates";
 
 export function DashboardDelivery({
@@ -22,13 +24,13 @@ export function DashboardDelivery({
           Collaborations
         </h2>
         {workspaces.length ? (
-          <ul className="listing">
+          <Listing>
             {workspaces.map((work) => (
               <WorkspaceRow work={work} key={work.id} />
             ))}
-          </ul>
+          </Listing>
         ) : (
-          <p className="empty-state">No accepted collaborations yet.</p>
+          <EmptyState title="No accepted collaborations yet." />
         )}
       </section>
     </>

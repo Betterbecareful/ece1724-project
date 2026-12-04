@@ -38,9 +38,6 @@
   gap: 0.3rem;
   font-weight: 600;
 }
-.fileLabel {
-  font-weight: 600;
-}
 .linkRow {
   display: grid;
   grid-template-columns: 1fr 2fr auto;
@@ -88,11 +85,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-}
-.fileLabel input {
-  display: block;
-  margin-top: 0.4rem;
-  max-width: 100%;
 }
 .hint {
   color: var(--ink-soft);
