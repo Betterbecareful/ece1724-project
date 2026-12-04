@@ -1,0 +1,10 @@
+.git
+node_modules
+.next
+.env*
+!.env.example
+.storage
+.data
+recordings
+*.pptx
+coverage

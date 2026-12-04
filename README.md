@@ -51,6 +51,10 @@ Accepting an applicant locks the campaign row (`SELECT … FOR UPDATE`) before c
 
 Builders set what each tester or creator earns, part by part, on the campaign page. The budget multiplies each part by the slot count and adds a 10% platform fee. Accepting an applicant reserves their pay in the same transaction that takes the slot. Approved work becomes due, and the builder records the payment, which is made outside LaunchBridge. As `builder-1@example.test`, the dashboard shows Priya paid and Jordan owed for Receipt Relay. As `tester-4@example.test`, the dashboard shows Priya's earnings. See [Payments](src/features/payments/README.md).
 
+## Hosted demo
+
+The `deploy/digitalocean` branch runs on DigitalOcean App Platform in Toronto, described by [`.do/app.yaml`](.do/app.yaml). The [Dockerfile](Dockerfile) builds the app once. A pre-deploy job uses that image to apply migrations and add any missing sample data (`DEMO_SEED=hosted` lets the seed run against the hosted database). The web service then runs `next start`. The database is a DigitalOcean PostgreSQL instance. The app verifies its certificate against `DATABASE_CA_CERT`. Images go to the `launchbridge-g22` Spaces bucket. `BETTER_AUTH_SECRET`, `DEMO_PASSWORD`, `SPACES_KEY` and `SPACES_SECRET` are encrypted settings in the DigitalOcean console. The double-booking lab runs only against a local database, so the hosted site shows its notice instead.
+
 ## Module directory
 
 | Feature | Owner | Working starting point | Next deliverable |

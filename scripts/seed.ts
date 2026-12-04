@@ -14,14 +14,17 @@ const fixture: typeof sample = JSON.parse(
 );
 const database = new URL(process.env.DATABASE_URL ?? "");
 const password = process.env.DEMO_PASSWORD;
+// A hosted demo opts in explicitly (DEMO_SEED=hosted, set by the deploy's pre-deploy job).
+const hostedDemo = process.env.DEMO_SEED === "hosted";
 if (
-  process.env.NODE_ENV === "production" ||
-  !["localhost", "127.0.0.1", "[::1]"].includes(database.hostname)
+  !hostedDemo &&
+  (process.env.NODE_ENV === "production" ||
+    !["localhost", "127.0.0.1", "[::1]"].includes(database.hostname))
 ) {
   throw new Error("Demo accounts require a local development database.");
 }
 if (!password || password.length < 12)
-  throw new Error("Set a local DEMO_PASSWORD of at least 12 characters.");
+  throw new Error("Set a DEMO_PASSWORD of at least 12 characters.");
 
 /** A cover card for a seeded image, drawn as SVG so the demo needs no binary fixtures. */
 function coverArt(a: (typeof fixture.assets)[number]) {
