@@ -3,6 +3,7 @@
 import {
   useActionState,
   useEffect,
+  useState,
   startTransition,
   type FormEvent,
 } from "react";
@@ -10,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/action";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { SubmissionImages } from "./submission-images";
 import type { DeliveryErrorCode } from "@/features/delivery/workflow";
 import {
   reviewSubmissionAction,
@@ -62,7 +64,7 @@ function Status({ state }: { state: FormState }) {
 
 /**
  * @param props - The collaboration, its agreed type, and the latest version the contributor is looking at.
- * @returns A form for a UGC content link or a beta report, with pending, field-error, and stale-version feedback.
+ * @returns A form for a UGC content link or a beta report with optional images, with pending, field-error, and stale-version feedback.
  */
 export function SubmitWorkForm({
   collaborationId,
@@ -77,6 +79,7 @@ export function SubmitWorkForm({
     useDeliveryForm(submitWorkAction);
   const field = type === "ugc" ? "contentUrl" : "report";
   const error = fieldError(field) ?? fieldError("assetIds");
+  const [uploading, setUploading] = useState(false);
   return (
     <form className="mt-4 grid gap-4" onSubmit={onSubmit} aria-busy={pending}>
       <input type="hidden" name="collaborationId" value={collaborationId} />
@@ -104,14 +107,23 @@ export function SubmitWorkForm({
           />
         )}
       </label>
+      <SubmissionImages
+        key={latestVersion}
+        collaborationId={collaborationId}
+        onBusyChange={setUploading}
+      />
       {error && (
         <p id="submit-error" role="alert">
           {error}
         </p>
       )}
       <Status state={state} />
-      <Button type="submit" disabled={pending}>
-        {pending ? "Submitting…" : `Submit version ${latestVersion + 1}`}
+      <Button type="submit" disabled={pending || uploading}>
+        {pending
+          ? "Submitting…"
+          : uploading
+            ? "Waiting for uploads…"
+            : `Submit version ${latestVersion + 1}`}
       </Button>
     </form>
   );

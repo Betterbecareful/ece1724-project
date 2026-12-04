@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { ActionLink } from "@/components/ui/action";
+import { getActor } from "@/platform/auth/server";
 import { FilterPanel } from "../_components/filter-panel";
 import { ResultCount } from "../_components/result-count";
 import { ContributorRow } from "./contributor-row";
@@ -34,7 +36,10 @@ export default async function Contributors({
     );
   }
 
-  const result = await listContributors(filters.data);
+  const [result, actor] = await Promise.all([
+    listContributors(filters.data),
+    getActor(await headers()),
+  ]);
   const { platform, interest } = filters.data;
   const filtered = Boolean(platform || interest);
 
@@ -43,6 +48,11 @@ export default async function Contributors({
       <div className="page-heading">
         <h1>Contributors</h1>
         <p>Find people by the platforms and topics they work with.</p>
+        {actor?.role === "contributor" && (
+          <ActionLink variant="outline" href="/profile/edit">
+            Edit your profile
+          </ActionLink>
+        )}
       </div>
       <FilterPanel
         key={JSON.stringify([platform, interest])}

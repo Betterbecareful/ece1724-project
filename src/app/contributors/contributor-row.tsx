@@ -1,8 +1,9 @@
+import Link from "next/link";
 import type { PublicProfile } from "@/features/portfolios/queries";
 
 /**
  * @param props - Public profile summary, including platforms and interests.
- * @returns A directory row with a display-name initial and the supplied profile fields.
+ * @returns A directory row with a display-name initial, a link to the full portfolio, and the supplied profile fields.
  */
 export function ContributorRow({ profile }: { profile: PublicProfile }) {
   return (
@@ -12,7 +13,9 @@ export function ContributorRow({ profile }: { profile: PublicProfile }) {
       </span>
       <div>
         <div className="profile-name">
-          <h2>{profile.displayName}</h2>
+          <h2>
+            <Link href={`/contributors/${profile.id}`}>{profile.displayName}</Link>
+          </h2>
           <div className="tag-list">
             {profile.platforms.map((platform) => (
               <span className="tag" key={platform}>

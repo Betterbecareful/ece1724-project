@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { getAuth } from "../src/platform/auth/server";
+import sharp from "sharp";
 import { getPool, inTransaction } from "../src/db/pool";
+import { getObjectStore } from "../src/features/portfolios/assets/storage";
 import type sample from "../tests/fixtures/workflows.json";
 
 const fixture: typeof sample = JSON.parse(
@@ -96,6 +98,23 @@ try {
       );
     }
   });
+  for (const a of fixture.assets) {
+    const exists = await getPool().query("SELECT 1 FROM assets WHERE id = $1", [a.assetId]);
+    if (exists.rowCount) continue;
+    const image = sharp({
+      create: { width: a.width, height: a.height, channels: 3, background: "#17594a" },
+    });
+    const originalKey = `assets/${a.assetId}/original.png`;
+    const thumbnailKey = `assets/${a.assetId}/thumbnail.webp`;
+    const original = await image.clone().png().toBuffer();
+    await getObjectStore().put(originalKey, original, "image/png");
+    await getObjectStore().put(thumbnailKey, await image.clone().webp().toBuffer(), "image/webp");
+    await getPool().query(
+      `INSERT INTO assets (id, owner_id, context, collaboration_id, state, original_key, thumbnail_key, media_type, width, height, byte_size)
+       VALUES ($1, $2, $3, $4, 'ready', $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING`,
+      [a.assetId, ids.get(a.ownerId), a.context, a.collaborationId, originalKey, thumbnailKey, a.mediaType, a.width, a.height, original.length],
+    );
+  }
   console.log(
     "Demo ready. Participant: creator-1@example.test. Outsider: tester-2@example.test.",
   );
