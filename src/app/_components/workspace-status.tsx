@@ -1,11 +1,12 @@
+import { Badge } from "@/components/ui/badge";
 import type { WorkspaceSummary } from "@/features/delivery/queries";
 
-const labels = {
-  awaiting_submission: "Awaiting submission",
-  in_review: "In review",
-  changes_requested: "Changes requested",
-  approved: "Approved",
-} satisfies Record<WorkspaceSummary["status"], string>;
+const statuses = {
+  awaiting_submission: { label: "Awaiting submission", variant: "warning" },
+  in_review: { label: "In review", variant: "info" },
+  changes_requested: { label: "Changes requested", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+} as const satisfies Record<WorkspaceSummary["status"], unknown>;
 
 /**
  * @param props - The status stored for a collaboration.
@@ -16,9 +17,6 @@ export function WorkspaceStatus({
 }: {
   status: WorkspaceSummary["status"];
 }) {
-  return (
-    <span className="status-badge" data-status={status}>
-      {labels[status]}
-    </span>
-  );
+  const { label, variant } = statuses[status];
+  return <Badge variant={variant}>{label}</Badge>;
 }

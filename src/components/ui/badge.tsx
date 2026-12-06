@@ -3,8 +3,11 @@ import { cn } from "@/shared/classnames";
 
 const variants = {
   neutral: "border border-[var(--line)] text-muted-foreground",
-  success: "bg-[var(--brand-tint)] text-[var(--brand)]",
+  success: "bg-[var(--success-tint)] text-[var(--success)]",
   warning: "bg-[var(--flare-tint)] text-[var(--flare-ink)]",
+  /** Campaign types keep their own colors on every product's page. */
+  beta: "bg-[var(--success-tint)] text-[var(--success)]",
+  ugc: "bg-[var(--flare-tint)] text-[var(--flare-ink)]",
   info: "bg-[#e6eef7] text-[#2d4b6c]",
 } as const;
 

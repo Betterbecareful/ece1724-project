@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getActor } from "@/platform/auth/server";
 import { reviewSubmission, submitWork } from "@/features/delivery/submissions";
+import { attachAssets } from "@/features/portfolios/assets/service";
 import type { DeliveryResult } from "@/features/delivery/workflow";
 
 export type FormState = DeliveryResult<{ message: string }> | null;
@@ -21,7 +22,7 @@ function refresh(collaborationId: string) {
 /**
  * Submit the contributor's next version from the workspace form.
  * @param _previous - Last form state from `useActionState`; unused.
- * @param form - `collaborationId`, `expectedVersion`, and `contentUrl` or `report`. Identity comes from the session cookie, never the form.
+ * @param form - `collaborationId`, `expectedVersion`, `contentUrl` or `report`, and any uploaded `assetIds`. Identity comes from the session cookie, never the form.
  * @returns A success message, or the delivery error code with field errors for the form.
  */
 export async function submitWorkAction(
@@ -37,7 +38,7 @@ export async function submitWorkAction(
     contentUrl: text(form, "contentUrl"),
     report: text(form, "report"),
     assetIds: form.getAll("assetIds").filter((id) => typeof id === "string"),
-  });
+  }, { attachAssets });
   if (!result.ok) return result;
   refresh(collaborationId);
   return {

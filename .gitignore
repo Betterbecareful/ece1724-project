@@ -9,3 +9,6 @@ dist/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+
+# Local image storage used when SPACES_BUCKET is unset
+.storage/

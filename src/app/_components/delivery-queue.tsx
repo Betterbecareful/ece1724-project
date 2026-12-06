@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/icon";
 import type { DeliveryTask } from "@/features/delivery/queries";
 import { CampaignType } from "./campaign-type";
 import { Badge } from "@/components/ui/badge";
+import { accentProps } from "@/shared/accent";
 
 const prompts = {
   submit: () => "Submit your first version",
@@ -25,9 +26,9 @@ export function DeliveryQueue({ tasks }: { tasks: DeliveryTask[] }) {
       </h2>
       <ul className="listing">
         {tasks.map((task) => (
-          <li key={task.id}>
+          <li key={task.id} {...accentProps(task.productId)}>
             <Link
-              className="listing-row justify-between hover:bg-[#f6faf7] focus-visible:-outline-offset-[3px]"
+              className="listing-row justify-between hover:bg-accent/50 focus-visible:-outline-offset-[3px]"
               href={"/collaborations/" + encodeURIComponent(task.id)}
             >
               <div>

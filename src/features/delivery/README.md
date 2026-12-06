@@ -18,7 +18,7 @@ Own the private workspace and its submission and review sections on both dashboa
 
 Operations return `{ ok: true, data }` or `{ ok: false, code, fieldErrors? }`. Besides the shared codes, delivery returns `FORBIDDEN` when a participant attempts the other side's action, for example a builder submitting work. Outsiders always receive `NOT_FOUND`.
 
-Attachments go through the `AttachAssets` port from [portfolios](../portfolios/contract.ts). Until the asset store lands, `submitWork` uses `attachAssetsUnavailable`, which accepts submissions without attachments and rejects any asset ID. An implementation signals a failed owner, readiness, or context check by throwing `AttachmentRejected`, which `submitWork` reports as `INVALID_INPUT` on `assetIds` after rolling back. `getCollaboration` returns empty `attachmentIds` until asset associations can be read.
+Attachments go through the `AttachAssets` port from [portfolios](../portfolios/contract.ts). `submitWorkAction` passes the real `attachAssets` from `portfolios/assets/service.ts`; called without it, `submitWork` falls back to `attachAssetsUnavailable`, which rejects any asset ID. An implementation signals a failed owner, readiness, or context check by throwing `AttachmentRejected`, which `submitWork` reports as `INVALID_INPUT` on `assetIds` after rolling back. `getCollaboration` returns each version's ready `attachmentIds` in display order, and the history shows their thumbnails through `/api/assets/[assetId]`.
 
 Run `npm test` with `DATABASE_URL` set to a migrated database to include [the PostgreSQL workflow tests](../../../tests/delivery.db.test.ts). Without it, only the rule tests run.
 

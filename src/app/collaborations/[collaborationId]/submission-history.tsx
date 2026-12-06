@@ -10,7 +10,7 @@ const dateFormat = new Intl.DateTimeFormat("en-CA", {
 
 /**
  * @param props - Every submitted version for the collaboration, oldest first.
- * @returns A version timeline showing each deliverable with the feedback that addressed it, newest first.
+ * @returns A version timeline showing each deliverable, its private image previews, and the feedback that addressed it, newest first.
  */
 export function SubmissionHistory({
   submissions,
@@ -51,6 +51,26 @@ export function SubmissionHistory({
               submission.report
             )}
           </div>
+          {submission.attachmentIds.length > 0 && (
+            <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+              {submission.attachmentIds.map((assetId, index) => (
+                <li key={assetId}>
+                  <a
+                    href={`/api/assets/${assetId}?variant=original`}
+                    className="block rounded-[var(--control-radius)] focus-visible:outline-3 focus-visible:outline-[var(--focus)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/api/assets/${assetId}?variant=thumbnail`}
+                      alt={`Version ${submission.version} image ${index + 1}`}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full rounded-[var(--control-radius)] bg-[var(--paper)] object-cover"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           {submission.review ? (
             <div
               className={cn(

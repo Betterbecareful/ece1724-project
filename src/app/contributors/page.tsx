@@ -1,12 +1,18 @@
+import { headers } from "next/headers";
 import { ActionLink } from "@/components/ui/action";
-import { FilterPanel } from "../_components/filter-panel";
-import { ResultCount } from "../_components/result-count";
-import { ContributorRow } from "./contributor-row";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   contributorFilters,
   listContributors,
 } from "@/features/portfolios/queries";
+import { EmptyState } from "../_components/empty-state";
+import { FilterPanel } from "../_components/filter-panel";
+import { Listing, ResultsBar, filterResults } from "../_components/listing";
+import { PageHeading } from "../_components/page-heading";
+import { ResultCount } from "../_components/result-count";
+import { ContributorRow } from "./contributor-row";
+import { getActor } from "@/platform/auth/server";
 import {
   Pagination,
   readFilters,
@@ -24,51 +30,73 @@ export default async function Contributors({
     return (
       <>
         <h1>Contributors</h1>
-        <div className="empty-state">
-          <p role="alert">These contributor filters are invalid.</p>
-          <ActionLink variant="inline" href="/contributors">
+        <EmptyState
+          role="alert"
+          className="mt-5"
+          title="These contributor filters are invalid."
+        >
+          <ActionLink
+            variant="inline"
+            className="min-h-11"
+            href="/contributors"
+          >
             Clear filters
           </ActionLink>
-        </div>
+        </EmptyState>
       </>
     );
   }
 
-  const result = await listContributors(filters.data);
+  const [result, actor] = await Promise.all([
+    listContributors(filters.data),
+    getActor(await headers()),
+  ]);
   const { platform, interest } = filters.data;
   const filtered = Boolean(platform || interest);
 
   return (
     <>
-      <div className="page-heading">
-        <h1>Contributors</h1>
-        <p>Find people by the platforms and topics they work with.</p>
-      </div>
+      <PageHeading
+        title="Contributors"
+        description="Find people by the platforms and topics they work with."
+      >
+        {actor?.role === "contributor" && (
+          <ActionLink variant="outline" href="/profile/edit">
+            Edit your profile
+          </ActionLink>
+        )}
+      </PageHeading>
       <FilterPanel
         key={JSON.stringify([platform, interest])}
         action="/contributors"
         label="Filter contributors"
         columns={2}
       >
-        <label>
-          Platform
+        <Field>
+          <FieldLabel htmlFor="contributor-filter-platform">
+            Platform
+          </FieldLabel>
           <Input
+            id="contributor-filter-platform"
             name="platform"
             placeholder="e.g. iOS"
             defaultValue={platform}
           />
-        </label>
-        <label>
-          Interest
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="contributor-filter-interest">
+            Interest
+          </FieldLabel>
           <Input
+            id="contributor-filter-interest"
             name="interest"
             placeholder="e.g. Productivity"
             defaultValue={interest}
           />
-        </label>
+        </Field>
       </FilterPanel>
 
-      <div className="results-heading">
+      <ResultsBar>
         <ResultCount
           query={JSON.stringify(filters.data)}
           count={result.items.length}
@@ -78,24 +106,31 @@ export default async function Contributors({
           plural="contributors"
         />
         {filtered && (
-          <ActionLink variant="inline" href="/contributors">
+          <ActionLink
+            variant="inline"
+            className="min-h-11"
+            href="/contributors"
+          >
             Clear filters
           </ActionLink>
         )}
-      </div>
+      </ResultsBar>
 
       {result.items.length ? (
-        <ul className="listing" data-filter-results="">
+        <Listing className={filterResults}>
           {result.items.map((profile) => (
             <ContributorRow profile={profile} key={profile.id} />
           ))}
-        </ul>
+        </Listing>
       ) : (
-        <p className="empty-state" data-filter-results="">
-          {filtered
-            ? "No contributors match these filters."
-            : "No contributors to show on this page."}
-        </p>
+        <EmptyState
+          className={filterResults}
+          title={
+            filtered
+              ? "No contributors match these filters."
+              : "No contributors to show on this page."
+          }
+        />
       )}
       <Pagination
         path="/contributors"

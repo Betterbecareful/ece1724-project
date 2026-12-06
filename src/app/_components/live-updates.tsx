@@ -45,7 +45,8 @@ export function LiveUpdates({ collaborationId }: { collaborationId?: string }) {
       ) as VisibleEvent;
       if (collaborationId && event.collaborationId !== collaborationId) return;
       router.refresh();
-      if (!event.self) setMessage(describe(event));
+      // Your own change already shows in the form, so drop the other participant's older message.
+      setMessage(event.self ? "" : describe(event));
     });
     source.onerror = () =>
       setConnection(

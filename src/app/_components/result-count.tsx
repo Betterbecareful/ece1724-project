@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import styles from "./result-count.module.css";
 
 /**
  * @param props - Applied query, visible count, pagination state, and the result label in both forms.
@@ -43,8 +42,16 @@ export function ResultCount({
   }, [query, count]);
 
   return (
-    <p className={styles.count} aria-live="polite" aria-atomic="true">
-      <span className={styles.highlight} ref={label} aria-hidden="true" />
+    <p
+      className="relative isolate text-muted-foreground"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <span
+        className="absolute -inset-x-1.5 -inset-y-[0.18rem] -z-10 rounded-md bg-accent opacity-0 motion-reduce:hidden"
+        ref={label}
+        aria-hidden="true"
+      />
       {count} {count === 1 ? singular : plural}
       {(page > 1 || hasNext) && " on this page"}
     </p>

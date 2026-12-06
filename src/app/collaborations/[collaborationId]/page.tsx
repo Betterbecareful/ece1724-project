@@ -4,14 +4,23 @@ import { notFound, redirect } from "next/navigation";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { getActor } from "@/platform/auth/server";
+import { accentProps } from "@/shared/accent";
+import { formatQuote } from "@/shared/currency";
 import {
   getCollaboration,
   type CollaborationDetail,
 } from "@/features/delivery/queries";
 import { canSubmit } from "@/features/delivery/workflow";
+import { getCollaborationPayout } from "@/features/payments/queries";
 import { CampaignType } from "../../_components/campaign-type";
+import { AppIcon } from "../../_components/home/app-icon";
 import { WorkspaceStatus } from "../../_components/workspace-status";
 import { LiveUpdates } from "../../_components/live-updates";
+import { MarkPaidForm } from "../../_components/payments/pay-forms";
+import {
+  PayBreakdown,
+  PayoutStatusBadge,
+} from "../../_components/payments/pay-summary";
 import { ReviewForm, SubmitWorkForm } from "./delivery-forms";
 import { SubmissionHistory } from "./submission-history";
 
@@ -24,9 +33,10 @@ export default async function Collaboration({
   if (!actor) redirect("/sign-in");
   const work = await getCollaboration(actor, (await params).collaborationId);
   if (!work) notFound();
+  const payout = await getCollaborationPayout(actor, work.id);
 
   return (
-    <>
+    <div {...accentProps(work.productId)}>
       <ActionLink
         variant="inline"
         className="back-link"
@@ -36,7 +46,14 @@ export default async function Collaboration({
         Workspace
       </ActionLink>
       <div className="page-heading detail-heading">
-        <h1>{work.product}</h1>
+        <h1 className="inline-flex items-center gap-3">
+          <AppIcon
+            name={work.product}
+            seed={work.productId}
+            className="size-11 text-base"
+          />
+          {work.product}
+        </h1>
         <WorkspaceStatus status={work.status} />
       </div>
       <LiveUpdates collaborationId={work.id} />
@@ -53,6 +70,39 @@ export default async function Collaboration({
           <Card aria-labelledby="action-title">
             <NextStep work={work} />
           </Card>
+          {payout && (
+            <Card aria-labelledby="payment-title">
+              <CardTitle id="payment-title" className="flex-wrap">
+                <Icon name="document" /> Payment
+                <PayoutStatusBadge status={payout.status} />
+              </CardTitle>
+              <PayBreakdown
+                lines={payout.lines}
+                currency={payout.currency}
+                totalLabel={
+                  work.viewerSide === "contributor"
+                    ? "You earn"
+                    : `${work.contributor.name} earns`
+                }
+                className="mt-4 max-w-md"
+              />
+              <p className="mt-3 text-sm text-muted-foreground">
+                {payout.status === "reserved"
+                  ? "Reserved when the application was accepted. It becomes due when the work is approved."
+                  : payout.status === "due"
+                    ? "The work is approved. The builder pays outside LaunchBridge, then records the payment here."
+                    : `Paid${payout.paidReference ? ` · ${payout.paidReference}` : ""}.`}
+              </p>
+              {work.viewerSide === "builder" && payout.status === "due" && (
+                <div className="mt-4">
+                  <MarkPaidForm
+                    payoutId={payout.id}
+                    collaborationId={work.id}
+                  />
+                </div>
+              )}
+            </Card>
+          )}
           <Card aria-labelledby="history-title">
             <CardTitle id="history-title">Version history</CardTitle>
             <SubmissionHistory submissions={work.submissions} />
@@ -84,12 +134,7 @@ export default async function Collaboration({
             {work.acceptedQuote && (
               <div>
                 <dt>Accepted quote</dt>
-                <dd>
-                  {new Intl.NumberFormat("en-CA", {
-                    style: "currency",
-                    currency: work.acceptedQuote.currency,
-                  }).format(work.acceptedQuote.amountMinor / 100)}
-                </dd>
+                <dd>{formatQuote(work.acceptedQuote)}</dd>
               </div>
             )}
             <div>
@@ -101,7 +146,7 @@ export default async function Collaboration({
           </dl>
         </section>
       </div>
-    </>
+    </div>
   );
 }
 

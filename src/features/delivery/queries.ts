@@ -4,6 +4,8 @@ import type { CollaborationStatus, ReviewDecision } from "./workflow";
 
 export type WorkspaceSummary = {
   id: string;
+  /** Seeds the product's accent color. */
+  productId: string;
   product: string;
   brief: string;
   type: "ugc" | "beta";
@@ -57,7 +59,7 @@ export async function listWorkspaces(
 ): Promise<WorkspaceSummary[]> {
   const { rows } = await getPool().query<WorkspaceSummary>(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status
     ${scopedWorkspaces}
       AND ($2::text IS NULL OR w.id = $2)
@@ -92,7 +94,7 @@ export async function getCollaboration(
     }
   >(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status,
            w.agreed_terms->>'compensationTerms' AS "compensationTerms",
            w.agreed_terms->'acceptedQuote' AS "acceptedQuote",
@@ -108,7 +110,7 @@ export async function getCollaboration(
   const work = rows[0];
   if (!work) return null;
   const history = await pool.query<
-    Omit<SubmissionVersion, "review" | "attachmentIds"> & {
+    Omit<SubmissionVersion, "review"> & {
       reviewId: string | null;
       decision: ReviewDecision | null;
       feedback: string | null;
@@ -117,7 +119,11 @@ export async function getCollaboration(
   >(
     `
     SELECT s.id, s.version, s.content_url AS "contentUrl", s.report,
-           s.created_at AS "submittedAt", r.id AS "reviewId", r.decision,
+           s.created_at AS "submittedAt",
+           ARRAY(SELECT id FROM assets
+                 WHERE submission_id = s.id AND state = 'ready'
+                 ORDER BY position, created_at) AS "attachmentIds",
+           r.id AS "reviewId", r.decision,
            r.feedback, r.created_at AS "reviewedAt"
     FROM submissions s LEFT JOIN reviews r ON r.submission_id = s.id
     WHERE s.collaboration_id = $1
@@ -135,8 +141,6 @@ export async function getCollaboration(
     submissions: history.rows.map(
       ({ reviewId, decision, feedback, reviewedAt, ...submission }) => ({
         ...submission,
-        // Asset associations live in the portfolio asset store once it is connected.
-        attachmentIds: [],
         review:
           reviewId && decision && reviewedAt
             ? { id: reviewId, decision, feedback, reviewedAt }
@@ -155,7 +159,7 @@ export async function getCollaboration(
 export async function listDeliveryTasks(actor: Actor): Promise<DeliveryTask[]> {
   const { rows } = await getPool().query<DeliveryTask>(
     `
-    SELECT w.id, p.name AS product, w.agreed_terms->>'brief' AS brief,
+    SELECT w.id, p.id AS "productId", p.name AS product, w.agreed_terms->>'brief' AS brief,
            w.agreed_terms->>'type' AS type, w.status,
            COALESCE((SELECT max(version) FROM submissions s WHERE s.collaboration_id = w.id), 0) AS "latestVersion",
            CASE w.status WHEN 'in_review' THEN 'review'

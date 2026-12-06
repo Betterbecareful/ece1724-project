@@ -1,4 +1,5 @@
 import { Client, type PoolClient } from "pg";
+import { connectionConfig } from "../../db/pool";
 import type { CollaborationStatus } from "./workflow";
 
 const channel = "delivery_events";
@@ -44,7 +45,7 @@ const hub = (state.launchBridgeDeliveryEvents ??= {
 /** One shared LISTEN connection per server process, reopened after a connection failure. */
 function connect() {
   hub.client ??= (async () => {
-    const client = new Client({ connectionString: process.env.DATABASE_URL });
+    const client = new Client(connectionConfig());
     const reset = () => {
       hub.client = null;
       client.end().catch(() => {});

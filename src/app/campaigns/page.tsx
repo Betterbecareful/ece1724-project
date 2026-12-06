@@ -1,7 +1,17 @@
 import { ActionLink } from "@/components/ui/action";
+import { Badge } from "@/components/ui/badge";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { campaignFilters, listCampaigns } from "@/features/recruitment/queries";
+import { accentProps } from "@/shared/accent";
+import { EmptyState } from "../_components/empty-state";
 import { FilterPanel } from "../_components/filter-panel";
+import { Listing, ResultsBar, filterResults } from "../_components/listing";
+import { PageHeading } from "../_components/page-heading";
 import { ResultCount } from "../_components/result-count";
 import { CampaignRow } from "./campaign-row";
 import {
@@ -21,12 +31,15 @@ export default async function Campaigns({
     return (
       <>
         <h1>Campaigns</h1>
-        <div className="empty-state">
-          <p role="alert">These campaign filters are invalid.</p>
-          <ActionLink variant="inline" href="/campaigns">
+        <EmptyState
+          role="alert"
+          className="mt-5"
+          title="These campaign filters are invalid."
+        >
+          <ActionLink variant="inline" className="min-h-11" href="/campaigns">
             Clear filters
           </ActionLink>
-        </div>
+        </EmptyState>
       </>
     );
   }
@@ -45,19 +58,23 @@ export default async function Campaigns({
     : "/campaigns";
 
   return (
-    <>
-      <div className="page-heading">
-        <h1>Campaigns</h1>
-        <p>
-          {productName
+    <div {...(product ? accentProps(product) : {})}>
+      <PageHeading
+        title="Campaigns"
+        description={
+          productName
             ? `Campaigns for ${productName}.`
-            : "Browse product briefs for beta testing and UGC launch content."}
-        </p>
-      </div>
+            : "Browse product briefs for beta testing and UGC launch content."
+        }
+      />
       {product && (
-        <div className="product-scope">
-          <span className="tag">{productName ?? "Selected product"}</span>
-          <ActionLink variant="inline" href={widerDirectory}>
+        <div className="-mt-3 mb-3 flex flex-wrap items-center gap-3">
+          <Badge variant="neutral">{productName ?? "Selected product"}</Badge>
+          <ActionLink
+            variant="inline"
+            className="min-h-11 text-[0.87rem]"
+            href={widerDirectory}
+          >
             Show all products
           </ActionLink>
         </div>
@@ -69,33 +86,39 @@ export default async function Campaigns({
         columns={3}
       >
         {product && <input type="hidden" name="product" value={product} />}
-        <label>
-          Campaign type
-          <select name="type" defaultValue={type ?? ""}>
-            <option value="">All types</option>
-            <option value="beta">Beta testing</option>
-            <option value="ugc">UGC content</option>
-          </select>
-        </label>
-        <label>
-          Platform
+        <Field>
+          <FieldLabel htmlFor="campaign-filter-type">Campaign type</FieldLabel>
+          <NativeSelect
+            id="campaign-filter-type"
+            name="type"
+            defaultValue={type ?? ""}
+          >
+            <NativeSelectOption value="">All types</NativeSelectOption>
+            <NativeSelectOption value="beta">Beta testing</NativeSelectOption>
+            <NativeSelectOption value="ugc">UGC content</NativeSelectOption>
+          </NativeSelect>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="campaign-filter-platform">Platform</FieldLabel>
           <Input
+            id="campaign-filter-platform"
             name="platform"
             placeholder="e.g. iOS"
             defaultValue={platform}
           />
-        </label>
-        <label>
-          Category
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="campaign-filter-category">Category</FieldLabel>
           <Input
+            id="campaign-filter-category"
             name="category"
             placeholder="e.g. Productivity"
             defaultValue={category}
           />
-        </label>
+        </Field>
       </FilterPanel>
 
-      <div className="results-heading">
+      <ResultsBar>
         <ResultCount
           query={JSON.stringify(filters.data)}
           count={result.items.length}
@@ -105,24 +128,27 @@ export default async function Campaigns({
           plural="campaigns"
         />
         {filtered && (
-          <ActionLink variant="inline" href="/campaigns">
+          <ActionLink variant="inline" className="min-h-11" href="/campaigns">
             Clear filters
           </ActionLink>
         )}
-      </div>
+      </ResultsBar>
 
       {result.items.length ? (
-        <ul className="listing" data-filter-results="">
+        <Listing className={filterResults}>
           {result.items.map((campaign) => (
             <CampaignRow campaign={campaign} now={now} key={campaign.id} />
           ))}
-        </ul>
+        </Listing>
       ) : (
-        <p className="empty-state" data-filter-results="">
-          {filtered
-            ? "No campaigns match these filters."
-            : "No campaigns to show on this page."}
-        </p>
+        <EmptyState
+          className={filterResults}
+          title={
+            filtered
+              ? "No campaigns match these filters."
+              : "No campaigns to show on this page."
+          }
+        />
       )}
       <Pagination
         path="/campaigns"
@@ -130,6 +156,6 @@ export default async function Campaigns({
         hasNext={result.hasNextPage}
         filters={filters.data}
       />
-    </>
+    </div>
   );
 }

@@ -1,0 +1,66 @@
+# DigitalOcean App Platform spec for the hosted LaunchBridge demo.
+# Values marked SECRET are entered in the DigitalOcean console and never committed.
+name: launchbridge
+region: tor
+envs:
+  - key: DATABASE_URL
+    scope: RUN_TIME
+    value: ${db.DATABASE_URL}
+  - key: DATABASE_CA_CERT
+    scope: RUN_TIME
+    value: ${db.CA_CERT}
+  - key: BETTER_AUTH_URL
+    scope: RUN_TIME
+    value: ${APP_URL}
+  - key: BETTER_AUTH_SECRET
+    scope: RUN_TIME
+    type: SECRET
+  - key: DEMO_PASSWORD
+    scope: RUN_TIME
+    type: SECRET
+  - key: SPACES_BUCKET
+    scope: RUN_TIME
+    value: launchbridge-g22
+  - key: SPACES_ENDPOINT
+    scope: RUN_TIME
+    value: https://tor1.digitaloceanspaces.com
+  - key: SPACES_REGION
+    scope: RUN_TIME
+    value: tor1
+  - key: SPACES_KEY
+    scope: RUN_TIME
+    type: SECRET
+  - key: SPACES_SECRET
+    scope: RUN_TIME
+    type: SECRET
+services:
+  - name: web
+    github:
+      repo: iamwilliamli/ece1724-project
+      branch: deploy/digitalocean
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /
+jobs:
+  # Runs before each deploy goes live: apply migrations, then add any missing sample data.
+  - name: migrate-and-seed
+    kind: PRE_DEPLOY
+    github:
+      repo: iamwilliamli/ece1724-project
+      branch: deploy/digitalocean
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    run_command: npm run db:migrate && npm run db:seed
+    envs:
+      - key: DEMO_SEED
+        scope: RUN_TIME
+        value: hosted
+databases:
+  - name: db
+    engine: PG
+    production: false
