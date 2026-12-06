@@ -12,3 +12,6 @@ next-env.d.ts
 
 # Local image storage used when SPACES_BUCKET is unset
 .storage/
+
+# start.sh database and logs
+.data/

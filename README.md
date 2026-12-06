@@ -10,7 +10,9 @@ LaunchBridge helps product launchers and indie developers find their first users
 
 ## Run locally
 
-Use Node.js 22.13 or newer, npm, and a local PostgreSQL database. From a fresh checkout, install dependencies and create the database.
+On macOS with Node.js 22.13+ and Homebrew PostgreSQL (`brew install postgresql@18`), run `./start.sh` to install dependencies, migrate and seed PostgreSQL, and start Next.js. The script keeps its database in `.data/postgres`, writes `.env.local` on the first run, and prints the sample sign-in. Press Ctrl-C to stop the app and the database it started. Run `./start.sh --help` for startup options.
+
+For manual setup, install dependencies and create the database from a fresh checkout.
 
 ```sh
 npm ci

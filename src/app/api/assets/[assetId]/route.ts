@@ -20,9 +20,11 @@ export async function GET(
     const url = await getAssetUrl(assetId, variant, await getActor(request.headers));
     if (!url)
       return Response.json({ ok: false, code: "NOT_FOUND" }, { status: 404, headers: noStore });
+    // A local-store path stays relative so the browser resolves it against the address it used.
+    // Behind a proxy or tunnel, request.url names the internal host instead.
     return new Response(null, {
       status: 307,
-      headers: { ...noStore, Location: new URL(url, request.url).toString() },
+      headers: { ...noStore, Location: url },
     });
   } catch {
     return Response.json({ ok: false, code: "UPLOAD_FAILED" }, { status: 503, headers: noStore });
