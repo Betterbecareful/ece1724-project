@@ -9,7 +9,7 @@ LaunchBridge helps product launchers and indie developers find their first users
 | | |
 | --- | --- |
 | **Video demo** | [Demo.mp4](Demo.mp4) (see [Video Demo](#video-demo)) |
-| **Live deployment** | _TODO: add the DigitalOcean App Platform URL_ (see [Deployment Information](#deployment-information)) |
+| **Live deployment** | [launchbridge.chengqili.com](https://launchbridge.chengqili.com/) (see [Deployment Information](#deployment-information)) |
 | **Architecture** | Option A: Next.js full-stack (App Router, Server Components, Server Actions, Route Handlers) |
 | **AI interaction record** | [ai-session.md](ai-session.md) |
 
@@ -300,13 +300,13 @@ The timed presentation run sheet is in [docs/demo.md](docs/demo.md).
 
 ## Deployment Information
 
-- **Live URL:** _TODO: add the `https://…ondigitalocean.app` address_
+- **Live URL:** [https://launchbridge.chengqili.com/](https://launchbridge.chengqili.com/). Create your own builder or contributor account at `/sign-up` to try it. The seeded sample accounts use a hosted password that is not published here.
 - **Platform:** DigitalOcean App Platform, Toronto region, described by [`.do/app.yaml`](.do/app.yaml) and deployed from the `deploy/digitalocean` branch.
 - **Build:** the [Dockerfile](Dockerfile) builds the app once. A `PRE_DEPLOY` job runs `npm run db:migrate && npm run db:seed` with `DEMO_SEED=hosted` to add any missing sample data. The web service then runs `next start`.
 - **Database:** DigitalOcean Managed PostgreSQL. The app verifies the server certificate against `DATABASE_CA_CERT`.
 - **Storage:** the private `launchbridge-g22` Spaces bucket.
 - **Secrets:** `BETTER_AUTH_SECRET`, `DEMO_PASSWORD`, `SPACES_KEY` and `SPACES_SECRET` are encrypted settings in the DigitalOcean console and are never committed.
-- **Note:** the double-booking lab runs only against a local database, so the hosted site shows a notice instead.
+- **Note:** the double-booking lab runs only against a local database, so `/demo/double-booking` returns 404 on the hosted site. Run it locally instead.
 
 ## Video Demo
 
