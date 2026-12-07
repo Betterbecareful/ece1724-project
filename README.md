@@ -265,22 +265,24 @@ The double-booking lab, after a run: with the row lock one of three requests win
 ### 1. Install and configure
 
 ```sh
+git clone https://github.com/Betterbecareful/ece1724-project.git
+cd ece1724-project
 npm ci
-createdb launchbridge
+createdb -h localhost -p 5432 -U YOUR_ROLE launchbridge
 cp .env.example .env.local
 ```
 
-Edit `.env.local`:
+Replace `YOUR_ROLE` with a local PostgreSQL role that can create databases, and adjust the host and port if needed. Use the same connection details in `DATABASE_URL`. On Windows, use `Copy-Item .env.example .env.local` in PowerShell. Fill in `.env.local` in the repository root.
 
 | Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | e.g. `postgresql://postgres:postgres@localhost:5432/launchbridge` |
+| `DATABASE_URL` | Your local database URL, for example `postgresql://YOUR_ROLE@localhost:5432/launchbridge` if your server allows passwordless local connections |
 | `BETTER_AUTH_URL` | `http://localhost:3000` |
 | `BETTER_AUTH_SECRET` | 32+ random characters (`openssl rand -hex 32`) |
 | `DEMO_PASSWORD` | Any password of at least 12 characters, used to sign in to all sample accounts |
 | `SPACES_*` | Leave `SPACES_BUCKET` empty for local storage, or see step 3 |
 
-**No credentials are required for local testing.** With `SPACES_BUCKET` empty, uploads go through the same storage interface backed by `./.storage`. Every feature works locally, including image processing, thumbnails and signed download links. To test the DigitalOcean Spaces integration itself, use your own bucket and follow step 3. Spaces is also shown working in the video demo and on the hosted deployment.
+Local testing uses your own PostgreSQL configuration and locally generated auth values. With `SPACES_BUCKET` empty, `./.storage` backs uploads, thumbnails, and signed downloads. To verify the DigitalOcean Spaces integration, use your own bucket and follow step 3. The video demo also shows the cloud workflow.
 
 ### 2. Initialize the database and run
 
@@ -290,9 +292,9 @@ npm run db:seed      # sample builders, contributors, campaigns, collaborations,
 npm run dev          # http://localhost:3000
 ```
 
-`npm run db:reset` empties the local database and local image store, then migrates and seeds again. It refuses to run against a non-local database. The seed is idempotent: reruns keep existing edits.
+To replay the walkthrough from the initial sample data, run `npm run db:reset` against a disposable local demo database, then sign in again. It deletes the database's public schema and `./.storage` before migrating and seeding again. Ordinary `npm run db:seed` reruns preserve existing records and edits.
 
-**macOS shortcut:** with Homebrew PostgreSQL (`brew install postgresql@18`), `./start.sh` installs dependencies, runs a project-local PostgreSQL cluster in `.data/postgres`, writes `.env.local`, migrates, seeds and starts the app. On Windows and Linux, use the manual steps above.
+**macOS shortcut.** On a fresh checkout with Homebrew PostgreSQL (`brew install postgresql@18`), `./start.sh` installs dependencies, runs a project-local PostgreSQL cluster in `.data/postgres`, writes `.env.local`, migrates, seeds and starts the app. Use the address and password printed in the terminal. On Windows and Linux, use the manual steps above.
 
 ### 3. Cloud storage (DigitalOcean Spaces)
 
@@ -306,11 +308,13 @@ npm run dev          # http://localhost:3000
 
 **Automated checks**
 
+Use a migrated local database in `.env.local` for both suites. The first test command below explicitly loads that file. Plain `npm test` only runs the rule and contract checks if `DATABASE_URL` is absent from the shell, even when it is present in `.env.local`.
+
 ```sh
-npm run typecheck    # Next.js route types + tsc --noEmit
-npm test             # rule tests; with DATABASE_URL set, also PostgreSQL workflow tests
-npm run test:db      # portfolio and asset tests against PostgreSQL
-npm run build        # production build
+npm run typecheck
+npm exec -- tsx --env-file=.env.local --test "tests/*.test.ts"
+npm run test:db
+npm run build
 ```
 
 | Test file | What it proves |
@@ -326,9 +330,9 @@ npm run build        # production build
 
 **Manual verification of key workflows** (after `npm run db:reset`):
 
-1. Sign in as `builder-1` in one browser profile and `creator-1` in another.
-2. As builder-1, open **2 pending applications** on Receipt Relay and accept Alex Kim. Alex's workspace shows the new collaboration without a reload.
-3. As creator-1, submit version 1 with `docs/demo/faded-receipt.jpg` attached. The builder's page changes to *In review*, and the photo appears upright.
+1. Sign in as `builder-1@example.test` in one browser profile and `creator-1@example.test` in another. Open `/workspace` in the contributor's profile and wait for **Live updates on**.
+2. In the builder's profile, open the Receipt Relay beta campaign at `/builder/campaigns/beta-3` and accept Alex Kim. Alex's workspace shows the new collaboration without a reload. Open the collaboration in both profiles.
+3. As Alex, write a short beta report and attach [`faded-receipt.jpg`](docs/demo/faded-receipt.jpg). Wait for the thumbnail and submit version 1. The builder's page changes to *In review*, and the photo appears upright.
 4. Request changes, submit version 2, then approve. Refresh: version 1, its photo and its feedback are still in the history, read back from PostgreSQL.
 5. Open the workspace URL as `tester-2`. You get 404.
 6. Run `/demo/double-booking`, or `npm run demo:race -- 4 400` in a terminal.
@@ -347,7 +351,7 @@ The timed presentation run sheet is in [docs/demo.md](docs/demo.md).
 
 ## Video Demo
 
-**[Watch the demo (Demo.mp4)](Demo.mp4)**
+**[Watch the demo (2 min 58 sec)](Demo.mp4)**
 
 The video walks through the main user flow (campaign → application → acceptance → versioned delivery → review), live updates between two users, image upload to Spaces with signed downloads, access control, the double-booking race, and payments.
 
@@ -360,7 +364,7 @@ AI tools were used as an assistant. The team made the design decisions and verif
 - **Scoping (proposal stage):** AI suggested adding beta-testing campaigns alongside UGC. We adopted it as one shared campaign workflow rather than two systems. AI also compared separate React/Express against full-stack Next.js. We chose Next.js to reduce integration overhead for a three-person team.
 - **Implementation and documentation:** Claude Code assisted with the contributor portfolios and media feature (commit `2e48a2a`). AI also reviewed the repository against the final-deliverable checklist and helped draft this report. Every claim was checked against the code before it was kept.
 
-**A representative limitation:** the AI's architecture comparison was generic. It weighed deployability against API overhead but ignored our team size, timeline, and the fact that our features must commit together in one database transaction. We made that evaluation ourselves and verified it with the PostgreSQL rollback and race tests (see [ai-session.md, Session 2](ai-session.md#session-2-separate-react--express-backend-or-full-stack-nextjs)).
+**A representative limitation:** the AI's architecture comparison was generic. It weighed deployability against API overhead but ignored our team size, timeline, and the fact that our features must commit together in one database transaction. We made that evaluation ourselves and verified it with the PostgreSQL rollback and race tests. See [AI interaction record, Session 2](ai-session.md#session-2-choosing-the-architecture).
 
 **How correctness was verified**
 
@@ -368,7 +372,7 @@ AI tools were used as an assistant. The team made the design decisions and verif
 - The double-booking lab, which runs the same race with and without the lock, plus `npm run demo:race`.
 - `npm run storage:check` against the real Spaces bucket, including confirming that unsigned access is refused.
 - Manual two-browser runs of the full workflow (above), the 375 px layout, and outsider access.
-- `npm run typecheck` and `npm run build` pass, and all 50 tests pass against a fresh PostgreSQL 17 database (`npm test` and `npm run test:db`).
+- A clean checkout with Node.js 25.6.1, npm 11.9.0, and PostgreSQL 18.6 passed `npm run typecheck`, `npm run build`, and all 50 tests in the [verification steps](#4-verify).
 
 ## Individual Contributions
 
