@@ -321,9 +321,9 @@ AI tools were used as an assistant. The team made the design decisions and verif
 **Where AI contributed**
 
 - **Scoping (proposal stage):** AI suggested adding beta-testing campaigns alongside UGC. We adopted it as one shared campaign workflow rather than two systems. AI also compared separate React/Express against full-stack Next.js. We chose Next.js to reduce integration overhead for a three-person team.
-- **Implementation support:** drafting and reviewing feature modules, SQL migrations, transaction code and tests; debugging; and documentation.
+- **Implementation and documentation:** Claude Code assisted with the contributor portfolios and media feature (commit `2e48a2a`). AI also reviewed the repository against the final-deliverable checklist and helped draft this report. Every claim was checked against the code before it was kept.
 
-**A representative limitation:** _TODO: one sentence naming a real AI mistake from ai-session.md and how it was caught._
+**A representative limitation:** the AI's architecture comparison was generic. It weighed deployability against API overhead but ignored our team size, timeline, and the fact that our features must commit together in one database transaction. We made that evaluation ourselves and verified it with the PostgreSQL rollback and race tests (see [ai-session.md, Session 2](ai-session.md#session-2-separate-react--express-backend-or-full-stack-nextjs)).
 
 **How correctness was verified**
 
@@ -331,7 +331,7 @@ AI tools were used as an assistant. The team made the design decisions and verif
 - The double-booking lab, which runs the same race with and without the lock, plus `npm run demo:race`.
 - `npm run storage:check` against the real Spaces bucket, including confirming that unsigned access is refused.
 - Manual two-browser runs of the full workflow (above), the 375 px layout, and outsider access.
-- `npm run typecheck` and `npm run build` before each merge.
+- `npm run typecheck`, `npm test` and `npm run build` all pass on the submitted code.
 
 ## Individual Contributions
 
