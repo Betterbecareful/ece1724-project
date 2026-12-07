@@ -331,7 +331,7 @@ AI tools were used as an assistant. The team made the design decisions and verif
 - The double-booking lab, which runs the same race with and without the lock, plus `npm run demo:race`.
 - `npm run storage:check` against the real Spaces bucket, including confirming that unsigned access is refused.
 - Manual two-browser runs of the full workflow (above), the 375 px layout, and outsider access.
-- `npm run typecheck`, `npm test` and `npm run build` all pass on the submitted code.
+- `npm run typecheck` and `npm run build` pass, and all 50 tests pass against a fresh PostgreSQL 17 database (`npm test` and `npm run test:db`).
 
 ## Individual Contributions
 
@@ -371,6 +371,6 @@ Each member owned one feature end to end (UI, server operations, tables, tests) 
 - **Privacy is in the details.** Returning 404 instead of 403, stripping GPS metadata from photos, and serving files only through short-lived signed URLs each took little code but needed deliberate decisions.
 - **Keep a local fallback for every cloud dependency.** The `./.storage` adapter and a local-only race lab kept development and grading possible without shared credentials.
 
-**Known limitations and future work:** reserved pay is not yet released automatically when a campaign closes before delivery. Payments are recorded rather than processed.
+**Known limitations and future work:** reserved pay is not yet released automatically when a campaign closes before delivery. Payments are recorded rather than processed. Live updates are not replayed: a page re-reads its data whenever its stream reconnects, but if the server's own `LISTEN` connection drops, changes in that one-second window reach open pages only on their next update or refresh. Persisted events with `Last-Event-ID` would close that gap.
 
 LaunchBridge met its objectives: one coherent workflow from campaign to paid, approved work, correct under concurrent use, with private files and live collaboration. The project taught us that building a full-stack system is mostly about the boundaries: between features, between client and server, and between the application and the database.

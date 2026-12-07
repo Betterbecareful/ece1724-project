@@ -41,3 +41,23 @@ A separate backend keeps frontend and API independently deployable, but needs a 
 - **Limitation:** the comparison was generic. It didn't consider our team size, our timeline, or the fact that our features have to commit together in one database transaction. That was the deciding factor, and we had to work it out ourselves.
 - **Decision:** we chose **full-stack Next.js (Option A)**. Accepting an applicant must take a campaign slot, open the collaboration and reserve pay atomically. That spans recruitment, delivery and payments. In one codebase the features share TypeScript contracts (`openAcceptedCollaboration`, `attachAssets`, `requireCollaborationParticipant`) and pass one transaction handle, instead of coordinating over HTTP. We accepted that frontend and backend can't be deployed separately.
 - **Verified:** `npm run typecheck` checks the cross-feature contracts. `tests/recruitment.db.test.ts` ("workspace failure rolls back and racing for the final slot opens exactly one collaboration") confirms that acceptance and collaboration creation commit or roll back together. `tests/double-booking.db.test.ts` and the `/demo/double-booking` lab confirm that the campaign-row lock prevents overbooking.
+
+## Session 3: Can live updates miss a change?
+
+### Prompt
+
+> Review how our live updates work (`src/features/delivery/events.ts` and `/api/delivery/events`). Can a browser miss an update if its connection drops and reconnects?
+
+### AI Response
+
+*(Trimmed.)*
+
+Yes, in two ways. Events are not stored or replayed: the stream sends no event IDs, so after a drop `EventSource` reconnects after 3 seconds (`retry: 3000`), and anything committed during that gap is never sent. On reconnect the client only sets the badge back to "Live updates on" and does not re-read the page, so it can stay stale behind a "live" badge. The same gap exists between the server rendering the page and the stream first opening. Separately, if the shared `LISTEN` connection to PostgreSQL drops, the hub reconnects after 1 second, and notifications in that window are lost for every open stream without the browsers being told.
+
+The smallest fix for the first gap is to call `router.refresh()` whenever the stream sends `ready`, since the page is server-rendered from PostgreSQL. Full replay would need persisted events with IDs and `Last-Event-ID`.
+
+### What Your Team Did With It
+
+- **Useful and correct:** we confirmed both gaps by reading the code. `ready` only called `setConnection("live")`, and nothing stored past events.
+- **Applied the small fix, not full replay:** `LiveUpdates` now calls `router.refresh()` on every `ready`, covering both the initial gap and every reconnect, because the page always re-reads committed state from PostgreSQL. We chose this over persisted events with `Last-Event-ID`, which would add a table and replay logic late in the project for the same visible result. The `LISTEN`-drop gap is documented as a known limitation in the README.
+- **Verified:** `npm run typecheck` and `npm run build` pass with the change. The full test suite passed against a fresh PostgreSQL 17 database (33 tests from `npm test`, including the delivery workflow that sends the notifications, plus 17 from `npm run test:db`).
