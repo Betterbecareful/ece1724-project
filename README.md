@@ -190,6 +190,10 @@ Sample accounts use the password you set as `DEMO_PASSWORD` (see [Development Gu
 | `tester-4@example.test` | Contributor | Earnings on the contributor dashboard |
 | `tester-2@example.test` | Contributor | An outsider to builder-1's workspace (gets 404) |
 
+The home page lists products that are recruiting, with platform and category filters.
+
+![Home page with the product feed and filters](docs/screenshots/01-home.png)
+
 ### As a builder
 
 1. **Sign up** at `/sign-up` and choose *Builder*, or sign in as `builder-1@example.test`.
@@ -199,6 +203,18 @@ Sample accounts use the password you set as `DEMO_PASSWORD` (see [Development Gu
 5. **Review applicants** from the dashboard (**N pending applications**). Click **Accept** or **Reject**. Accepting opens a private collaboration and reserves the contributor's pay.
 6. **Review work** in **Workspace → collaboration**. Click **Request changes** (feedback required) or **Approve**.
 7. **Record payment** for approved work with **Mark paid** on the builder dashboard. It moves from *owed* to *paid*.
+
+The builder dashboard shows active collaborations, what each contributor is paid or owed, and each campaign's pending applications.
+
+![Builder dashboard with collaborations, payments and campaigns](docs/screenshots/03-builder-dashboard.png)
+
+A campaign page combines the editor, the pay plan and budget, payment records, and the applicants with **Accept** and **Reject**.
+
+![Campaign page with pay and budget, payments, and applicants](docs/screenshots/04-campaign-applicants.png)
+
+Reviewing a submission: the builder approves or requests changes. Earlier versions, their images and their feedback stay in the history.
+
+![Reviewing version 2 with version 1 and its feedback in the history](docs/screenshots/06-review-version-2.png)
 
 ### As a contributor
 
@@ -210,12 +226,33 @@ Sample accounts use the password you set as `DEMO_PASSWORD` (see [Development Gu
 6. **Revise** when the builder requests changes. Their feedback appears live under the version it addresses.
 7. **Track earnings** on the contributor dashboard (reserved, owed, paid).
 
+The workspace lists every collaboration the contributor is part of.
+
+![Contributor workspace](docs/screenshots/05-contributor-workspace.png)
+
+<img src="docs/screenshots/10-mobile-collaboration.png" alt="Collaboration page on a 390 px phone screen" width="300">
+
+*The same collaboration on a 390 px phone screen: the navigation collapses into **Menu** and the panels stack.*
+
 ### Trying the key behaviours
 
 - **Real time:** open the same collaboration in two browser profiles, as `builder-1` and `creator-1`. Both show **Live updates on**. Act in one and watch the other update.
 - **Private files:** click a submission thumbnail. The new tab's address carries an expiry and a signature.
 - **Authorization:** copy a workspace URL and open it as `tester-2@example.test`. You get **Page not found**.
 - **Double booking:** open `/demo/double-booking` and run the race.
+
+
+After approval, the payment becomes due, and the full history stays readable to both participants:
+
+![Approved collaboration with payment due and full version history](docs/screenshots/07-approved-history.png)
+
+An account that isn't a participant gets the same 404 as a page that doesn't exist:
+
+![Outsider sees Page not found](docs/screenshots/08-outsider-404.png)
+
+The double-booking lab, after a run: with the row lock one of three requests wins; without it all three win and the budget is overspent by CA$150.
+
+![Double-booking lab comparing locked and unlocked accepts](docs/screenshots/09-double-booking-lab.png)
 
 ## Development Guide
 
