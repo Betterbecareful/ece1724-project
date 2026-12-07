@@ -390,11 +390,11 @@ Each member owned one feature end to end (UI, server operations, tables, tests) 
 
 **Siddharth Joshi: contributor portfolios and media**
 
-- Contributor directory with platform and interest filters, public profiles, and the profile editor.
-- The asset pipeline: upload route, 5 MB and decodability checks, sharp orientation fix and metadata stripping, WebP thumbnails, and pending-row cleanup.
-- Spaces and local storage adapters, signed-URL downloads, and participant-only access to private images.
-- `attachAssets`, which attaches images inside the owning profile or submission transaction, and its PostgreSQL tests.
-- Initial team reasoning in the proposal, and presentation slides.
+- Portfolio and `assets` schema, contributor directory, public profiles, and the profile editor with `saveProfile` in one transaction.
+- The upload route `POST /api/assets`: 5 MB and decodability checks, sharp orientation fix and metadata stripping, WebP thumbnails, and pending-row cleanup.
+- Spaces and local storage adapters, and `GET /api/assets/[assetId]` with 5-minute signed redirects and participant-only access to private images.
+- `attachAssets`, which attaches images inside the owning profile or submission transaction, plus image upload and previews in the delivery workspace.
+- PostgreSQL portfolio and media tests. Initial team reasoning in the proposal, and presentation slides.
 
 **Hassan Sohail: delivery, review, and real-time updates**
 
