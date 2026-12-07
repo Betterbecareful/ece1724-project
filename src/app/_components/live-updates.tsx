@@ -34,7 +34,12 @@ export function LiveUpdates({ collaborationId }: { collaborationId?: string }) {
 
   useEffect(() => {
     const source = new EventSource("/api/delivery/events");
-    source.addEventListener("ready", () => setConnection("live"));
+    source.addEventListener("ready", () => {
+      setConnection("live");
+      // Events are not replayed: anything committed before this stream opened, or while it was
+      // reconnecting, was never sent. Re-read the page so it cannot stay stale behind a "live" badge.
+      router.refresh();
+    });
     source.addEventListener("unavailable", () => {
       setConnection("offline");
       source.close();
